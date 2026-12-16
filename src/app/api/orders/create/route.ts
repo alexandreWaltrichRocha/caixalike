@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { supabaseAdmin } from '@/lib/supabase/admin';
 import { generateOrderCode } from '@/lib/payments/generator';
 import { orderCreateSchema } from '@/lib/utils/validation';
 import { buildWhatsAppUrl, buildOrderWhatsAppMessage } from '@/lib/utils/whatsapp';
@@ -26,8 +26,6 @@ export async function POST(request: NextRequest) {
     const { 
       plan_id, 
       service_id, 
-      type, 
-      amount_cents, 
       payment_method, 
       customer_name, 
       customer_whatsapp, 
@@ -35,22 +33,42 @@ export async function POST(request: NextRequest) {
       metadata 
     } = parsed.data;
 
-    const supabase = await createClient();
     const orderCode = generateOrderCode();
     const expiresAt = new Date(Date.now() + (payment_method === 'pix' ? 30 : 60) * 60 * 1000);
 
-    // Buscar nome do item para descrição
+    // O preço e o tipo vêm SEMPRE do banco, nunca do navegador
     let itemName = 'Pedido CaixaLike';
+    let amount_cents: number;
+    let type: 'site_creation' | 'monthly_vip' | 'service';
+
     if (plan_id) {
-      const { data: plan } = await supabase.from('plans').select('name').eq('id', plan_id).single();
-      itemName = plan?.name || itemName;
+      const { data: plan } = await supabaseAdmin
+        .from('plans')
+        .select('name, price_cents, type')
+        .eq('id', plan_id)
+        .eq('is_active', true)
+        .single();
+      if (!plan) return NextResponse.json({ error: 'Plano não encontrado' }, { status: 404 });
+      itemName = plan.name;
+      amount_cents = plan.price_cents;
+      type = plan.type;
     } else if (service_id) {
-      const { data: svc } = await supabase.from('services').select('name').eq('id', service_id).single();
-      itemName = svc?.name || itemName;
+      const { data: svc } = await supabaseAdmin
+        .from('services')
+        .select('name, price_cents')
+        .eq('id', service_id)
+        .eq('is_active', true)
+        .single();
+      if (!svc) return NextResponse.json({ error: 'Serviço não encontrado' }, { status: 404 });
+      itemName = svc.name;
+      amount_cents = svc.price_cents;
+      type = 'service';
+    } else {
+      return NextResponse.json({ error: 'Informe um plano ou serviço' }, { status: 400 });
     }
 
     // Criar pedido no banco
-    const { data: order, error: orderError } = await supabase
+    const { data: order, error: orderError } = await supabaseAdmin
       .from('orders')
       .insert({
         code: orderCode,
@@ -118,7 +136,7 @@ export async function POST(request: NextRequest) {
       } catch (pixError) {
         console.error('[PIX Create Error]', pixError);
         // Falha no provedor - marcar pedido como erro mas não falhar completamente
-        await supabase
+        await supabaseAdmin
           .from('orders')
           .update({ 
             status: 'cancelled',

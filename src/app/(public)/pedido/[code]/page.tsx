@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { createClient } from '@/lib/supabase/client';
 import { PaymentBlock } from '@/components/payment/PaymentBlock';
 import { OrderCode, WhatsAppButton, StatusBadge } from '@/components/order/OrderCode';
 import { formatCurrency } from '@/lib/utils/format';
@@ -42,44 +41,48 @@ export default function PedidoPage({ params }: PedidoPageProps) {
   const [polling, setPolling] = useState(false);
 
   useEffect(() => {
-    const code = params.code;
-    
+    let cancelled = false;
     async function fetchOrder() {
-      const supabase = createClient();
-      const { data } = await supabase.from('orders').select('*').eq('code', code).single();
-      setOrder(data);
-      setLoading(false);
-
-      if (data?.status === 'pending') startPolling();
+      try {
+        const res = await fetch(`/api/orders/${encodeURIComponent(params.code)}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('not found');
+        const data = (await res.json()) as Order;
+        if (!cancelled) setOrder(data);
+      } catch {
+        if (!cancelled) setOrder(null);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
     }
     fetchOrder();
-
-    // Real-time subscription
-    const supabase = createClient();
-    const channel = supabase
-      .channel(`order:${code}`)
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders', filter: `code=eq.${code}` }, (payload) => {
-        setOrder(payload.new as Order);
-        if (payload.new.status === 'paid' || payload.new.status === 'confirmed') {
-          setPolling(false);
-          showSuccess('Pagamento confirmado! 🎉');
-        }
-      })
-      .subscribe();
-
-    return () => { supabase.removeChannel(channel); setPolling(false); };
+    return () => {
+      cancelled = true;
+    };
   }, [params.code]);
 
-  const startPolling = () => {
+  // Atualiza o status a cada 5s enquanto o pedido estiver pendente
+  const status = order?.status;
+  useEffect(() => {
+    if (status !== 'pending') return;
     setPolling(true);
-    const interval = setInterval(async () => {
-      if (!polling) return clearInterval(interval);
-      const supabase = createClient();
-      const { data } = await supabase.from('orders').select('status').eq('code', params.code).single();
-      if (data) setOrder(prev => prev ? {...prev, status: data.status} : null);
-      if (data?.status !== 'pending') clearInterval(interval);
+    const id = setInterval(async () => {
+      try {
+        const res = await fetch(`/api/orders/${encodeURIComponent(params.code)}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = (await res.json()) as Order;
+        setOrder(data);
+        if (data.status === 'paid' || data.status === 'confirmed') {
+          showSuccess('Pagamento confirmado! 🎉');
+        }
+      } catch {
+        // tenta de novo no próximo ciclo
+      }
     }, 5000);
-  };
+    return () => {
+      clearInterval(id);
+      setPolling(false);
+    };
+  }, [status, params.code]);
 
   if (loading) return <div className="container py-20 text-center text-muted">Carregando pedido...</div>;
   if (!order) return <div className="container py-20 text-center">Pedido não encontrado</div>;
