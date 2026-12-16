@@ -18,7 +18,7 @@ create type plan_type as enum ('site_creation', 'monthly_vip', 'service');
 
 -- Planos (criação de sites + planos mensais)
 create table plans (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   slug text unique not null,
   name text not null,
   description text,
@@ -34,7 +34,7 @@ create table plans (
 
 -- Serviços avulsos
 create table services (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   slug text unique not null,
   name text not null,
   description text,
@@ -47,7 +47,7 @@ create table services (
 
 -- Pedidos
 create table orders (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   code text unique not null,
   customer_name text,
   customer_whatsapp text,
