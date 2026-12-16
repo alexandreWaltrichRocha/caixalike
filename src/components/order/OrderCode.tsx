@@ -7,6 +7,7 @@ export { WhatsAppButton };
 
 interface OrderCodeProps {
   code: string;
+<<<<<<< HEAD
   itemName?: string;
   amount?: number;
   method?: 'pix' | 'rlusd';
@@ -14,6 +15,11 @@ interface OrderCodeProps {
 }
 
 export function OrderCode({ code, itemName = 'Pedido', amount = 0, method = 'pix', rlusdHash }: OrderCodeProps) {
+=======
+}
+
+export function OrderCode({ code }: OrderCodeProps) {
+>>>>>>> 6a620c60426b0d8915bcf3e2a9ded6eb27e27386
   return (
     <div className="pedido-box" style={{
       display: 'flex',
@@ -38,7 +44,11 @@ export function OrderCode({ code, itemName = 'Pedido', amount = 0, method = 'pix
           Este código já vai dentro do PIX. Depois de pagar, envie o comprovante para confirmarmos seu pedido. Pagando em RLUSD? Informe o código e o hash da transação.
         </span>
       </div>
+<<<<<<< HEAD
       <WhatsAppButton orderCode={code} itemName={itemName} amount={amount} method={method} rlusdHash={rlusdHash} />
+=======
+      <WhatsAppButton orderCode={code} itemName="Pedido" amount={0} method="pix" />
+>>>>>>> 6a620c60426b0d8915bcf3e2a9ded6eb27e27386
     </div>
   );
 }

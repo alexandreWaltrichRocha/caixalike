@@ -4,7 +4,11 @@ import { useEffect, useState } from 'react';
 import { Card, CardContent, CardFooter } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { formatCurrency } from '@/lib/utils/format';
+<<<<<<< HEAD
 import { createClient, isSupabaseBrowserConfigured } from '@/lib/supabase/client';
+=======
+import { createClient } from '@/lib/supabase/client';
+>>>>>>> 6a620c60426b0d8915bcf3e2a9ded6eb27e27386
 import { PlansData, PlanCardProps } from './PlansData';
 
 interface PlansSectionProps {
@@ -35,7 +39,10 @@ export function PlansSection({ type }: PlansSectionProps) {
   // Busca os planos no Supabase; se falhar ou vier vazio, mantém os estáticos
   useEffect(() => {
     let cancelled = false;
+<<<<<<< HEAD
     if (!isSupabaseBrowserConfigured()) return; // sem Supabase real: usa o catálogo estático
+=======
+>>>>>>> 6a620c60426b0d8915bcf3e2a9ded6eb27e27386
     async function fetchPlans() {
       try {
         const supabase = createClient();

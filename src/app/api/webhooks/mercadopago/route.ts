@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+<<<<<<< HEAD
 import { supabaseAdmin, isSupabaseConfigured } from '@/lib/supabase/admin';
 import { getMercadoPagoPayment, validateMercadoPagoSignature } from '@/lib/payments/mercadopago';
 
@@ -6,6 +7,12 @@ export async function POST(request: NextRequest) {
   if (!isSupabaseConfigured()) {
     return NextResponse.json({ error: 'Supabase não configurado' }, { status: 503 });
   }
+=======
+import { supabaseAdmin } from '@/lib/supabase/admin';
+import { getMercadoPagoPayment, validateMercadoPagoSignature } from '@/lib/payments/mercadopago';
+
+export async function POST(request: NextRequest) {
+>>>>>>> 6a620c60426b0d8915bcf3e2a9ded6eb27e27386
   try {
     const payload = await request.text();
     const body = JSON.parse(payload);

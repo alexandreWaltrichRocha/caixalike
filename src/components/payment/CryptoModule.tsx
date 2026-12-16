@@ -4,7 +4,11 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { formatCurrency } from '@/lib/utils/format';
 import QRCode from 'qrcode';
+<<<<<<< HEAD
 import { useEffect, useRef, useState } from 'react';
+=======
+import { useEffect, useState } from 'react';
+>>>>>>> 6a620c60426b0d8915bcf3e2a9ded6eb27e27386
 
 interface CryptoModuleProps {
   orderCode: string;
@@ -15,6 +19,7 @@ interface CryptoModuleProps {
 
 export function CryptoModule({ orderCode, amount, itemName, rlusdAddress }: CryptoModuleProps) {
   const [copied, setCopied] = useState(false);
+<<<<<<< HEAD
   const [copiedMemo, setCopiedMemo] = useState(false);
   const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string>('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -52,6 +57,42 @@ export function CryptoModule({ orderCode, amount, itemName, rlusdAddress }: Cryp
     if (ok) {
       onDone(true);
       setTimeout(() => onDone(false), 3000);
+=======
+  const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string>('');
+  const [loading, setLoading] = useState(true);
+  const formattedAmount = formatCurrency(amount);
+
+  useEffect(() => {
+    async function generateQr() {
+      try {
+        // URI XRPL para RLUSD (formato simplificado)
+        // Em produção, usar formato xrpl: ou URI padronizado
+        const uri = `xrpl:${rlusdAddress}?amount=${(amount/100).toFixed(2)}&currency=RLUSD&memo=${orderCode}`;
+        const dataUrl = await QRCode.toDataURL(uri, {
+          width: 140,
+          margin: 2,
+          color: { dark: '#000000', light: '#ffffff' },
+          errorCorrectionLevel: 'M',
+        });
+        setQrCodeDataUrl(dataUrl);
+      } catch (error) {
+        console.error('Erro ao gerar QR RLUSD:', error);
+      } finally {
+        setLoading(false);
+      }
+    }
+    generateQr();
+  }, [orderCode, amount, rlusdAddress]);
+
+  const copyAddress = async () => {
+    try {
+      await navigator.clipboard.writeText(rlusdAddress);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 3000);
+    } catch {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 3000);
+>>>>>>> 6a620c60426b0d8915bcf3e2a9ded6eb27e27386
     }
   };
 
@@ -72,12 +113,17 @@ export function CryptoModule({ orderCode, amount, itemName, rlusdAddress }: Cryp
         </div>
 
         {qrCodeDataUrl && (
+<<<<<<< HEAD
           <div
             className="crypto-qr-box"
             style={{ background: '#fff', borderRadius: '7px', padding: '10px', display: 'flex', justifyContent: 'center', marginBottom: '12px', maxWidth: '170px' }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={qrCodeDataUrl} alt="QR Code da carteira RLUSD" width={140} height={140} style={{ objectFit: 'contain' }} />
+=======
+          <div className="crypto-qr-box" style={{ background: '#fff', borderRadius: '7px', padding: '10px', display: 'flex', justifyContent: 'center', marginBottom: '12px' }}>
+            <img src={qrCodeDataUrl} alt={`QR Code RLUSD - ${formattedAmount}`} width={140} height={140} style={{ objectFit: 'contain', borderRadius: '4px' }} />
+>>>>>>> 6a620c60426b0d8915bcf3e2a9ded6eb27e27386
           </div>
         )}
 
@@ -86,12 +132,18 @@ export function CryptoModule({ orderCode, amount, itemName, rlusdAddress }: Cryp
         </div>
         <div className="addr-row" style={{ display: 'flex', gap: '6px' }}>
           <input
+<<<<<<< HEAD
             ref={inputRef}
+=======
+>>>>>>> 6a620c60426b0d8915bcf3e2a9ded6eb27e27386
             type="text"
             id="endereco-rlusd"
             readOnly
             value={rlusdAddress}
+<<<<<<< HEAD
             onFocus={(e) => e.currentTarget.select()}
+=======
+>>>>>>> 6a620c60426b0d8915bcf3e2a9ded6eb27e27386
             className="addr-input"
             style={{
               flex: 1,
@@ -104,13 +156,21 @@ export function CryptoModule({ orderCode, amount, itemName, rlusdAddress }: Cryp
               padding: '12px 14px',
               fontFamily: 'monospace',
               minWidth: 0,
+<<<<<<< HEAD
+=======
+              wordBreak: 'break-all',
+>>>>>>> 6a620c60426b0d8915bcf3e2a9ded6eb27e27386
             }}
             aria-label="Endereço da carteira RLUSD"
           />
           <Button
             variant={copied ? 'success' : 'primary'}
             size="md"
+<<<<<<< HEAD
             onClick={() => copy(rlusdAddress, setCopied)}
+=======
+            onClick={copyAddress}
+>>>>>>> 6a620c60426b0d8915bcf3e2a9ded6eb27e27386
             className="btn-addr"
             style={{ whiteSpace: 'nowrap', flexShrink: 0 }}
           >
@@ -118,6 +178,7 @@ export function CryptoModule({ orderCode, amount, itemName, rlusdAddress }: Cryp
           </Button>
         </div>
 
+<<<<<<< HEAD
         <div className="addr-label" style={{ fontSize: '10px', color: 'var(--muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', margin: '14px 0 5px' }}>
           Memo (código do pedido)
         </div>
@@ -138,8 +199,22 @@ export function CryptoModule({ orderCode, amount, itemName, rlusdAddress }: Cryp
 
         <p style={{ marginTop: '12px', fontSize: '12px', color: 'var(--muted)' }}>
           Valor do pedido: <strong>{formattedAmount}</strong> — envie o equivalente em RLUSD (1 RLUSD ≈ 1 USD, pela cotação do dia).
+=======
+        <div className="risk-note" style={{ marginTop: '12px', fontSize: '11px', color: '#ff6060', background: 'rgba(255,60,60,.07)', border: '1px solid rgba(255,60,60,.15)', borderRadius: '6px', padding: '7px 10px', lineHeight: 1.4 }}>
+          ⚠️ Envie apenas <strong>RLUSD</strong> pela rede <strong>XRPL</strong>. Outras redes/ativos não serão creditados.
+          <br />
+          <strong>Importante:</strong> Inclua o código do pedido <code style={{background:'rgba(255,255,255,.1)',padding:'0 4px',borderRadius:'4px'}}>{orderCode}</code> no campo <em>Memo</em> ou <em>Destination Tag</em> da transação.
+        </div>
+
+        <p style={{ marginTop: '12px', fontSize: '12px', color: 'var(--muted)' }}>
+          Valor estimado: <strong>{formattedAmount}</strong> (≈ {(amount/100/5.2).toFixed(2)} RLUSD @ 1 USD = 5.20 BRL)
+>>>>>>> 6a620c60426b0d8915bcf3e2a9ded6eb27e27386
         </p>
       </Card>
     </Card>
   );
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> 6a620c60426b0d8915bcf3e2a9ded6eb27e27386

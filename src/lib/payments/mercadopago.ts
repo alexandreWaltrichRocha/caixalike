@@ -6,6 +6,7 @@
 import { createHmac, timingSafeEqual } from 'crypto';
 import { MercadoPagoConfig, Payment, PaymentRefund } from 'mercadopago';
 import { supabaseAdmin } from '@/lib/supabase/admin';
+<<<<<<< HEAD
 import { mercadoPagoWriteEnabled } from '@/lib/env';
 
 /** Mercado Pago em MODO LEITURA: consultar pagamentos e validar webhook é permitido; criar/estornar não. */
@@ -14,6 +15,8 @@ function assertWriteEnabled() {
     throw new Error('Mercado Pago em modo somente leitura (defina MERCADO_PAGO_ENABLED=true para habilitar execução)');
   }
 }
+=======
+>>>>>>> 6a620c60426b0d8915bcf3e2a9ded6eb27e27386
 
 function getClient() {
   const accessToken = process.env.MERCADO_PAGO_ACCESS_TOKEN;
@@ -55,7 +58,10 @@ export async function createMercadoPagoPix(
     expiresInMinutes = 30,
   } = params;
 
+<<<<<<< HEAD
   assertWriteEnabled();
+=======
+>>>>>>> 6a620c60426b0d8915bcf3e2a9ded6eb27e27386
   const payment = new Payment(getClient());
 
   const mpPayment = await payment.create({
@@ -109,7 +115,10 @@ export async function getMercadoPagoPayment(paymentId: string | number) {
 }
 
 export async function refundMercadoPagoPayment(paymentId: string | number, amountCents?: number) {
+<<<<<<< HEAD
   assertWriteEnabled();
+=======
+>>>>>>> 6a620c60426b0d8915bcf3e2a9ded6eb27e27386
   const refund = new PaymentRefund(getClient());
   return refund.create({
     payment_id: paymentId,
