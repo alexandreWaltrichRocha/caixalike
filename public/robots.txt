@@ -1,0 +1,15 @@
+# CaixaLike - robots.txt
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://caixalike.com.br/sitemap.xml
+
+# Disallow admin and API routes
+Disallow: /admin/
+Disallow: /api/
+Disallow: /pedido/
+Disallow: /sucesso/
+
+# Crawl-delay (respeitoso)
+Crawl-delay: 10
