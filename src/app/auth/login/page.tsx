@@ -8,13 +8,15 @@ import { Input } from '@/components/ui/Input';
 
 function LoginForm() {
   const params = useSearchParams();
-  const next = params.get('next') || '/admin/dashboard';
-  const linkError = params.get('error') === 'link';
+  const nextParam = params.get('next') || '/admin/dashboard';
+  // Só aceita caminhos internos
+  const next =
+    nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : '/admin/dashboard';
 
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [sent, setSent] = useState(false);
-  const [error, setError] = useState<string | null>(linkError ? 'Link inválido ou expirado. Solicite um novo.' : null);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -22,21 +24,19 @@ function LoginForm() {
     setError(null);
 
     const supabase = createClient();
-    const { error } = await supabase.auth.signInWithOtp({
+    const { error } = await supabase.auth.signInWithPassword({
       email: email.trim(),
-      options: {
-        // Só entra quem já foi cadastrado como admin; não cria contas novas
-        shouldCreateUser: false,
-        emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
-      },
+      password,
     });
 
-    setLoading(false);
     if (error) {
-      setError('Não foi possível enviar o link. Confira o e-mail informado.');
+      setLoading(false);
+      setError('E-mail ou senha incorretos.');
       return;
     }
-    setSent(true);
+
+    // Navegação completa para o servidor receber os cookies da sessão
+    window.location.assign(next);
   };
 
   return (
@@ -47,31 +47,34 @@ function LoginForm() {
         </h1>
         <p className="text-sm text-muted mb-6">Acesso ao painel administrativo</p>
 
-        {sent ? (
-          <div role="status" className="text-sm text-white">
-            Enviamos um link de acesso para <strong>{email}</strong>. Abra o e-mail neste mesmo navegador.
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <Input
-              label="E-mail"
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="voce@exemplo.com"
-            />
-            {error && (
-              <p role="alert" className="text-sm text-red">
-                {error}
-              </p>
-            )}
-            <Button type="submit" fullWidth loading={loading}>
-              Enviar link de acesso
-            </Button>
-          </form>
-        )}
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <Input
+            label="E-mail"
+            type="email"
+            required
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="voce@exemplo.com"
+          />
+          <Input
+            label="Senha"
+            type="password"
+            required
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Sua senha"
+          />
+          {error && (
+            <p role="alert" className="text-sm text-red">
+              {error}
+            </p>
+          )}
+          <Button type="submit" fullWidth loading={loading}>
+            Entrar
+          </Button>
+        </form>
       </div>
     </main>
   );
