@@ -1,0 +1,126 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply scroll-smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    @apply bg-black text-white font-sans antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  ::selection {
+    @apply bg-red/30 text-white;
+  }
+
+  ::-webkit-scrollbar {
+    @apply w-2 h-2;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-black;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-s3 rounded-full;
+  }
+}
+
+@layer components {
+  .skip-link {
+    @apply absolute left-4 -top-12 z-50 bg-red text-white font-semibold px-4 py-2 transition-all;
+  }
+
+  .skip-link:focus {
+    top: 1rem;
+  }
+
+  .container {
+    @apply mx-auto max-w-[1060px] px-6;
+  }
+
+  .section-label {
+    @apply mb-2.5 mt-12 block text-xs font-bold uppercase tracking-wider text-red;
+  }
+
+  .section-title {
+    @apply mb-5 font-black tracking-tight;
+  }
+
+  .price-tag {
+    @apply font-mono font-black text-red;
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider;
+  }
+
+  .badge-pix {
+    @apply border border-green/20 bg-green/10 text-green;
+  }
+
+  .badge-crypto {
+    @apply border border-purple/20 bg-purple/10 text-purple;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .animate-in {
+    animation: animateIn 0.3s ease-out forwards;
+  }
+
+  @keyframes animateIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .fade-in-0 {
+    opacity: 0;
+  }
+
+  .zoom-in-95 {
+    transform: scale(0.95);
+  }
+}
+
+:focus-visible {
+  @apply outline-none ring-2 ring-red ring-offset-2 ring-offset-black;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  @apply border-transparent ring-2 ring-red;
+}
