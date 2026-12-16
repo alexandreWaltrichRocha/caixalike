@@ -1,0 +1,109 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  html {
+    @apply scroll-smooth;
+  }
+  
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    @apply bg-black text-white font-sans antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  ::selection {
+    @apply bg-red/30 text-white;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar {
+    @apply w-2 h-2;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-black;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-s3 rounded-full hover:bg-border;
+  }
+}
+
+@layer components {
+  .skip-link {
+    @apply absolute left-4 -top-12 z-50 bg-red text-white font-semibold px-4 py-2 rounded-btn transition-top;
+  }
+  .skip-link:focus {
+    @apply top-4;
+  }
+
+  .container {
+    @apply max-w-[1060px] mx-auto px-6;
+  }
+
+  .section-label {
+    @apply block text-xs font-bold uppercase tracking-wider text-red mb-2.5 mt-12;
+  }
+
+  .section-title {
+    @apply text-fluid-lg font-black tracking-tight mb-5;
+  }
+
+  .price-tag {
+    @apply text-fluid-base font-black font-mono text-red;
+  }
+
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider;
+  }
+
+  .badge-pix {
+    @apply bg-green/10 text-green border border-green/20;
+  }
+
+  .badge-crypto {
+    @apply bg-purple/10 text-purple border border-purple/20;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  
+  .animate-in {
+    animation: animateIn 0.3s ease-out forwards;
+  }
+  
+  @keyframes animateIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .fade-in-0 { opacity: 0; }
+  .zoom-in-95 { transform: scale(0.95); }
+}
+
+/* Focus visible para acessibilidade */
+:focus-visible {
+  @apply outline-none ring-2 ring-red ring-offset-2 ring-offset-black;
+}
+
+/* Input focus */
+input:focus, textarea:focus, select:focus {
+  @apply ring-2 ring-red border-transparent;
+}
