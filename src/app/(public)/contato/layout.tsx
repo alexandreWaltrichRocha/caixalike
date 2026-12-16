@@ -16,19 +16,26 @@ export const metadata: Metadata = {
       'Entre em contato com a CaixaLike. Solicite orçamentos para criação de sites, manutenção e serviços digitais em Joinville.',
     images: ['/img/og-image.png'],
   },
-  other: {
-    'script:ld+json': JSON.stringify([
-      jsonLdOrganization(),
-      jsonLdWebsite(),
-      jsonLdBreadcrumb([
-        { name: 'Início', url: '/' },
-        { name: 'Contato', url: '/contato/' },
-      ]),
-      jsonLdContactPage(),
-    ]),
-  },
 };
 
+const jsonLd = [
+  jsonLdOrganization(),
+  jsonLdWebsite(),
+  jsonLdBreadcrumb([
+    { name: 'Início', url: '/' },
+    { name: 'Contato', url: '/contato/' },
+  ]),
+  jsonLdContactPage(),
+];
+
 export default function ContatoLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      {children}
+    </>
+  );
 }

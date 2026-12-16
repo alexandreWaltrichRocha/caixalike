@@ -17,22 +17,25 @@ export const metadata: Metadata = {
     description: 'Planos mensais de suporte e manutenção para o seu site. Pague via PIX ou RLUSD.',
     images: ['/img/og-image.png'],
   },
-  other: {
-    'script:ld+json': JSON.stringify([
-      jsonLdOrganization(),
-      jsonLdWebsite(),
-      jsonLdBreadcrumb([
-        { name: 'Início', url: '/' },
-        { name: 'Planos VIP', url: '/planos/' },
-      ]),
-      jsonLdOfferCatalog('monthly'),
-    ]),
-  },
 };
+
+const jsonLd = [
+  jsonLdOrganization(),
+  jsonLdWebsite(),
+  jsonLdBreadcrumb([
+    { name: 'Início', url: '/' },
+    { name: 'Planos VIP', url: '/planos/' },
+  ]),
+  jsonLdOfferCatalog('monthly'),
+];
 
 export default function PlanosPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <section className="hero" aria-labelledby="hero-title">
         <div className="container">
           <span className="hero-badge">⭐ Planos mensais</span>

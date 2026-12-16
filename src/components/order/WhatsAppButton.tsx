@@ -29,6 +29,7 @@ export function WhatsAppButton({
 
   return (
     <a
+      id="btnWpp"
       href={url}
       target="_blank"
       rel="noopener noreferrer"

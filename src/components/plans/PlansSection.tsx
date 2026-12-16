@@ -292,7 +292,7 @@ function PlanCard({
   return (
     <Card
       variant={selected ? 'bordered' : isFeatured ? 'bordered' : 'interactive'}
-      className={selected ? 'border-red' : isFeatured ? 'border-2 border-red' : ''}
+      className={`${type === 'creation' ? 'plan-card' : 'plano-card'} ${selected ? 'border-red' : isFeatured ? 'border-2 border-red' : ''}`}
       onClick={() => onSelect(plan)}
       role="button"
       tabIndex={0}

@@ -17,22 +17,25 @@ export const metadata: Metadata = {
       'Como a CaixaLike trata dados pessoais: formulário, WhatsApp, pagamentos, RB2B, seus direitos pela LGPD e como exercê-los.',
     images: ['/img/og-image.png'],
   },
-  other: {
-    'script:ld+json': JSON.stringify([
-      jsonLdOrganization(),
-      jsonLdWebsite(),
-      jsonLdBreadcrumb([
-        { name: 'Início', url: '/' },
-        { name: 'Política de Privacidade', url: '/privacidade/' },
-      ]),
-      jsonLdWebPage('Política de Privacidade'),
-    ]),
-  },
 };
+
+const jsonLd = [
+  jsonLdOrganization(),
+  jsonLdWebsite(),
+  jsonLdBreadcrumb([
+    { name: 'Início', url: '/' },
+    { name: 'Política de Privacidade', url: '/privacidade/' },
+  ]),
+  jsonLdWebPage('Política de Privacidade'),
+];
 
 export default function PrivacidadePage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <section className="hero" style={{ paddingBottom: '24px' }}>
         <div className="container">
           <span className="hero-badge">LGPD</span>

@@ -17,22 +17,25 @@ export const metadata: Metadata = {
       'Manutenção, SEO, segurança e performance para o seu site. Pague via PIX ou RLUSD.',
     images: ['/img/og-image.png'],
   },
-  other: {
-    'script:ld+json': JSON.stringify([
-      jsonLdOrganization(),
-      jsonLdWebsite(),
-      jsonLdBreadcrumb([
-        { name: 'Início', url: '/' },
-        { name: 'Serviços', url: '/servicos/' },
-      ]),
-      jsonLdOfferCatalog('services'),
-    ]),
-  },
 };
+
+const jsonLd = [
+  jsonLdOrganization(),
+  jsonLdWebsite(),
+  jsonLdBreadcrumb([
+    { name: 'Início', url: '/' },
+    { name: 'Serviços', url: '/servicos/' },
+  ]),
+  jsonLdOfferCatalog('services'),
+];
 
 export default function ServicosPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <section className="hero" aria-labelledby="hero-title">
         <div className="container">
           <span className="hero-badge">🛠️ Serviços avulsos</span>

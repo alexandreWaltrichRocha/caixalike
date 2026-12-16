@@ -146,20 +146,13 @@ jobs:
   e2e-tests:
     name: E2E Tests (Playwright)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     needs: build
 
+    # Testes herméticos: sem secrets, o app usa o catálogo estático e PIX estático
     env:
-      NODE_ENV: test
-
-      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-
       NEXT_PUBLIC_APP_URL: http://localhost:3000
-
-      NEXT_PUBLIC_WHATSAPP_NUMBER: ${{ secrets.NEXT_PUBLIC_WHATSAPP_NUMBER }}
-      NEXT_PUBLIC_RLUSD_ADDRESS: ${{ secrets.NEXT_PUBLIC_RLUSD_ADDRESS }}
-
       PLAYWRIGHT_BASE_URL: http://localhost:3000
 
     steps:
@@ -193,8 +186,6 @@ jobs:
 
       - name: Build Next.js for E2E
         run: npm run build
-        env:
-          NODE_ENV: production
 
       # --------------------------------------------------------
       # VERIFY BUILD
@@ -214,7 +205,7 @@ jobs:
       # --------------------------------------------------------
 
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium webkit
 
       # --------------------------------------------------------
       # RUN E2E TESTS
@@ -222,10 +213,6 @@ jobs:
 
       - name: Run E2E tests
         run: npm run test:e2e
-        env:
-          NODE_ENV: production
-          CI: 'true'
-          PLAYWRIGHT_BASE_URL: http://localhost:3000
 
       # --------------------------------------------------------
       # UPLOAD REPORT

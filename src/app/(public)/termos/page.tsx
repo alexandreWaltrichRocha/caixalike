@@ -17,22 +17,25 @@ export const metadata: Metadata = {
       'Termos e condições de uso do portal CaixaLike: contratação, pagamentos, reembolsos, responsabilidades e direitos do consumidor.',
     images: ['/img/og-image.png'],
   },
-  other: {
-    'script:ld+json': JSON.stringify([
-      jsonLdOrganization(),
-      jsonLdWebsite(),
-      jsonLdBreadcrumb([
-        { name: 'Início', url: '/' },
-        { name: 'Termos de Serviço', url: '/termos/' },
-      ]),
-      jsonLdWebPage('Termos de Serviço'),
-    ]),
-  },
 };
+
+const jsonLd = [
+  jsonLdOrganization(),
+  jsonLdWebsite(),
+  jsonLdBreadcrumb([
+    { name: 'Início', url: '/' },
+    { name: 'Termos de Serviço', url: '/termos/' },
+  ]),
+  jsonLdWebPage('Termos de Serviço'),
+];
 
 export default function TermosPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <section className="hero" style={{ paddingBottom: '24px' }}>
         <div className="container">
           <span className="hero-badge">Legal</span>

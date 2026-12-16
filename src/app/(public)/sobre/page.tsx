@@ -17,22 +17,25 @@ export const metadata: Metadata = {
       'Conheça a CaixaLike: criação de sites, serviços avulsos e planos mensais de suporte, com pagamento simples por PIX ou RLUSD e atendimento direto pelo WhatsApp.',
     images: ['/img/og-image.png'],
   },
-  other: {
-    'script:ld+json': JSON.stringify([
-      jsonLdOrganization(),
-      jsonLdWebsite(),
-      jsonLdBreadcrumb([
-        { name: 'Início', url: '/' },
-        { name: 'Sobre', url: '/sobre/' },
-      ]),
-      jsonLdAboutPage(),
-    ]),
-  },
 };
+
+const jsonLd = [
+  jsonLdOrganization(),
+  jsonLdWebsite(),
+  jsonLdBreadcrumb([
+    { name: 'Início', url: '/' },
+    { name: 'Sobre', url: '/sobre/' },
+  ]),
+  jsonLdAboutPage(),
+];
 
 export default function SobrePage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <section className="hero" aria-labelledby="hero-title">
         <div className="container">
           <span className="hero-badge">Sobre nós</span>

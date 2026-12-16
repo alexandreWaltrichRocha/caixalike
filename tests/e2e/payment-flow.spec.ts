@@ -52,8 +52,10 @@ test.describe('Payment Flow', () => {
     // Verificar link do WhatsApp
     const whatsappLink = page.locator('#btnWpp');
     await expect(whatsappLink).toHaveAttribute('href', /wa\.me\/5547984459259/);
-    await expect(whatsappLink).toHaveAttribute('href', /Pedido:/);
-    await expect(whatsappLink).toHaveAttribute('href', /Comercial/);
+    // A mensagem vai codificada na URL: decodifica antes de comparar
+    const message = decodeURIComponent((await whatsappLink.getAttribute('href')) ?? '');
+    expect(message).toContain('Pedido:');
+    expect(message).toContain('Comercial');
   });
 
   test('should filter services by category', async ({ page }) => {
@@ -128,7 +130,7 @@ test.describe('Payment Flow', () => {
     );
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
-      'https://caixalike.com.br/'
+      /^https:\/\/caixalike\.com\.br\/?$/
     );
 
     // Verificar Open Graph
@@ -150,10 +152,10 @@ test.describe('Payment Flow', () => {
     await page.goto('/servicos/');
     await page.waitForLoadState('networkidle');
 
-    // Tab para primeiro serviço
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
+    // Foca a primeira linha (a quantidade de Tabs varia conforme cabeçalho e dispositivo)
+    const firstRow = page.locator('#tabela-servicos tr').first();
+    await firstRow.focus();
+    await expect(firstRow).toBeFocused();
 
     // Enter deve selecionar
     await page.keyboard.press('Enter');

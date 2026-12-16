@@ -6,6 +6,7 @@ import { VipGrid } from '@/components/layout/VipGrid';
 import { jsonLdOrganization, jsonLdWebsite, jsonLdOfferCatalog } from '@/lib/seo/jsonLd';
 
 export const metadata: Metadata = {
+  alternates: { canonical: 'https://caixalike.com.br/' },
   title: 'Criação de Sites Profissionais | Joinville',
   description: 'Sites profissionais prontos para vender. Pague na hora via PIX ou RLUSD.',
   openGraph: {
@@ -13,18 +14,17 @@ export const metadata: Metadata = {
     description: 'Sites profissionais prontos para vender. Pague na hora via PIX ou RLUSD.',
     images: ['/img/og-image.png'],
   },
-  other: {
-    'script:ld+json': JSON.stringify([
-      jsonLdOrganization(),
-      jsonLdWebsite(),
-      jsonLdOfferCatalog('creation'),
-    ]),
-  },
 };
+
+const jsonLd = [jsonLdOrganization(), jsonLdWebsite(), jsonLdOfferCatalog('creation')];
 
 export default function HomePage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <section className="hero" aria-labelledby="hero-title">
         <div className="container">
           <span className="hero-badge">🚀 Sites profissionais</span>

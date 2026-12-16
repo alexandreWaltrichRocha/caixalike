@@ -87,13 +87,19 @@ export function PixModule({
   const formattedAmount = formatCurrency(amount);
 
   return (
-    <Card variant="default" padding="lg" className="pix-module" style={{ marginBottom: '16px' }}>
+    <Card
+      variant="default"
+      padding="lg"
+      id="pixResult"
+      className="pix-module visible"
+      style={{ marginBottom: '16px' }}
+    >
       <h3 className="mb-4 flex items-center gap-2">
         📱 PIX Instantâneo
         <span className="badge badge-pix">Instantâneo</span>
       </h3>
 
-      <div className="pix-value-tag mb-6 font-mono text-2xl font-bold text-red">
+      <div id="pixValueTag" className="pix-value-tag mb-6 font-mono text-2xl font-bold text-red">
         {formattedAmount}
       </div>
 
@@ -137,12 +143,12 @@ export function PixModule({
         </div>
 
         <div>
-          <label htmlFor="pix-copia-cola" className="sr-only">
+          <label htmlFor="pixCodigo" className="sr-only">
             Código PIX copia e cola
           </label>
           <textarea
             ref={textareaRef}
-            id="pix-copia-cola"
+            id="pixCodigo"
             className="copy-input"
             rows={5}
             readOnly
@@ -163,6 +169,7 @@ export function PixModule({
           />
           <div className="copy-row" style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
             <Button
+              id="btnCopyPix"
               variant={copied ? 'success' : 'secondary'}
               size="md"
               onClick={copyToClipboard}
