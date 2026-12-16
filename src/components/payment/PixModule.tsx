@@ -142,7 +142,7 @@ export function PixModule({ orderCode, amount, itemName, pixPayload, pixQrCode }
           <p style={{ fontSize: '11px', color: 'var(--muted)', marginTop: '10px' }}>
             Abra o app do banco → Pagar com PIX → Copia e cola → Confirmar. 
             <span id="pix-benef">
-              No app do banco, o recebedor aparecerá como <strong>AQUILES LABOR</strong>.
+              No app do banco, o recebedor aparecerá como <strong>ALEXANDRE WALTRICH ROCHA</strong>.
             </span>
           </p>
         </div>
@@ -155,7 +155,7 @@ export function PixModule({ orderCode, amount, itemName, pixPayload, pixQrCode }
 function generateBrCodePayload(amountCents: number, txid: string): string {
   const amount = (amountCents / 100).toFixed(2);
   const chave = '77e8169e-8a5f-4d6b-92b1-c26b1a9aa910';
-  const nome = 'AQUILES LABOR';
+  const nome = 'ALEXANDRE WALTRICH ROCHA';
   const cidade = 'JOINVILLE';
   
   function tlv(id: string, value: string) {
