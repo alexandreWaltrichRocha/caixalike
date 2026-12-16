@@ -1,9 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-<<<<<<< HEAD
 import { supabaseAdmin, isSupabaseConfigured } from '@/lib/supabase/admin';
-=======
-import { supabaseAdmin } from '@/lib/supabase/admin';
->>>>>>> 6a620c60426b0d8915bcf3e2a9ded6eb27e27386
 import { validateOrderCode } from '@/lib/payments/generator';
 
 export const dynamic = 'force-dynamic';
@@ -15,13 +11,10 @@ export const dynamic = 'force-dynamic';
 export async function GET(_request: NextRequest, { params }: { params: { code: string } }) {
   const code = params.code;
 
-<<<<<<< HEAD
   if (!isSupabaseConfigured()) {
     return NextResponse.json({ error: 'Consulta de pedidos indisponível' }, { status: 503 });
   }
 
-=======
->>>>>>> 6a620c60426b0d8915bcf3e2a9ded6eb27e27386
   if (!validateOrderCode(code)) {
     return NextResponse.json({ error: 'Código inválido' }, { status: 400 });
   }

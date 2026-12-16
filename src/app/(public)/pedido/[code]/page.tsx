@@ -92,11 +92,7 @@ export default function PedidoPage({ params }: PedidoPageProps) {
 
   return (
     <main className="container">
-<<<<<<< HEAD
       <OrderCode code={order.code} itemName={itemName} amount={order.amount_cents} method={order.payment_method} rlusdHash={order.rlusd_tx_hash || undefined} />
-=======
-      <OrderCode code={order.code} />
->>>>>>> 6a620c60426b0d8915bcf3e2a9ded6eb27e27386
       <div className="mb-6 flex items-center gap-3">
         <StatusBadge status={order.status} />
         {order.payment_method === 'pix' && <span className="badge badge-pix">PIX</span>}
@@ -107,10 +103,7 @@ export default function PedidoPage({ params }: PedidoPageProps) {
         <PaymentBlock 
           initialOrder={{
             id: order.id,
-<<<<<<< HEAD
             code: order.code,
-=======
->>>>>>> 6a620c60426b0d8915bcf3e2a9ded6eb27e27386
             name: itemName,
             price_cents: order.amount_cents,
             type: order.type,
@@ -123,16 +116,6 @@ export default function PedidoPage({ params }: PedidoPageProps) {
         />
       )}
 
-<<<<<<< HEAD
-=======
-      <WhatsAppButton 
-        orderCode={order.code} 
-        itemName={itemName}
-        amount={order.amount_cents}
-        method={order.payment_method}
-        rlusdHash={order.rlusd_tx_hash || undefined}
-      />
->>>>>>> 6a620c60426b0d8915bcf3e2a9ded6eb27e27386
 
       {isPaid && (
         <div className="success-screen" style={{ textAlign: 'center', padding: '40px 0' }}>

@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { supabaseServerConfigured } from '@/lib/env';
 
@@ -37,18 +36,6 @@ export const supabaseAdmin = new Proxy({} as SupabaseClient, {
     return typeof value === 'function' ? value.bind(client) : value;
   },
 });
-=======
-import { createClient } from '@supabase/supabase-js';
-
-export const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!,
-  {
-    auth: { autoRefreshToken: false, persistSession: false },
-    db: { schema: 'public' },
-  }
-);
->>>>>>> 6a620c60426b0d8915bcf3e2a9ded6eb27e27386
 
 // Helper para operações admin comuns
 export async function getAdminUser(email: string) {
@@ -66,8 +53,4 @@ export async function createAdminUser(email: string, password: string) {
   });
   if (error) throw error;
   return data.user;
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> 6a620c60426b0d8915bcf3e2a9ded6eb27e27386

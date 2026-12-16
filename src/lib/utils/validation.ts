@@ -8,7 +8,6 @@ export const phoneSchema = z.string()
 export const emailSchema = z.string().email('E-mail inválido').optional().or(z.literal(''));
 
 export const orderCreateSchema = z.object({
-<<<<<<< HEAD
   // UUID (banco) ou slug (catálogo estático)
   plan_id: z.string().min(1).max(100).optional(),
   service_id: z.string().min(1).max(100).optional(),
@@ -17,24 +16,13 @@ export const orderCreateSchema = z.object({
   type: z.enum(['site_creation', 'monthly_vip', 'service']).optional(),
   // Ignorado para planos/serviços (o preço vem do servidor); mantido por compatibilidade
   amount_cents: z.number().int().positive('Valor deve ser positivo').optional(),
-=======
-  plan_id: z.string().uuid().optional(),
-  service_id: z.string().uuid().optional(),
-  type: z.enum(['site_creation', 'monthly_vip', 'service']),
-  amount_cents: z.number().int().positive('Valor deve ser positivo'),
->>>>>>> 6a620c60426b0d8915bcf3e2a9ded6eb27e27386
   payment_method: z.enum(['pix', 'rlusd']),
   customer_name: z.string().min(2).max(100).optional(),
   customer_whatsapp: phoneSchema.optional(),
   customer_email: emailSchema,
   metadata: z.record(z.unknown()).optional(),
-<<<<<<< HEAD
 }).refine(data => data.plan_id || data.service_id || data.custom_amount_cents, {
   message: 'Selecione um plano ou serviço, ou informe um valor',
-=======
-}).refine(data => data.plan_id || data.service_id, {
-  message: 'Selecione um plano ou serviço',
->>>>>>> 6a620c60426b0d8915bcf3e2a9ded6eb27e27386
   path: ['plan_id'],
 });
 
