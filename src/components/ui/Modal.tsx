@@ -55,13 +55,13 @@ export function Modal({
       />
       <div
         className={clsx(
-          'relative w-full bg-s1 border border-border rounded-card shadow-card overflow-hidden',
+          'relative w-full overflow-hidden rounded-card border border-border bg-s1 shadow-card',
           'animate-in fade-in-0 zoom-in-95 duration-200',
           sizes[size]
         )}
       >
         {(title || description) && (
-          <div className="flex items-start justify-between p-6 border-b border-border">
+          <div className="flex items-start justify-between border-b border-border p-6">
             <div>
               {title && (
                 <h2 id="modal-title" className="text-lg font-bold text-white">
@@ -76,10 +76,10 @@ export function Modal({
             </div>
             <button
               onClick={onClose}
-              className="p-1 rounded-btn text-muted hover:text-white hover:bg-s2 transition-colors"
+              className="rounded-btn p-1 text-muted transition-colors hover:bg-s2 hover:text-white"
               aria-label="Fechar"
             >
-              <X className="w-5 h-5" />
+              <X className="h-5 w-5" />
             </button>
           </div>
         )}
@@ -116,12 +116,12 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title} size="sm">
-      <p className="text-muted mb-6">{message}</p>
+      <p className="mb-6 text-muted">{message}</p>
       <div className="flex justify-end gap-3">
         <button
           onClick={onClose}
           disabled={loading}
-          className="px-4 py-2 rounded-btn text-white bg-s2 border border-border hover:bg-s3 transition-colors disabled:opacity-50"
+          className="rounded-btn border border-border bg-s2 px-4 py-2 text-white transition-colors hover:bg-s3 disabled:opacity-50"
         >
           {cancelText}
         </button>
@@ -129,7 +129,7 @@ export function ConfirmDialog({
           onClick={onConfirm}
           disabled={loading}
           className={clsx(
-            'px-4 py-2 rounded-btn text-white font-semibold transition-colors disabled:opacity-50',
+            'rounded-btn px-4 py-2 font-semibold text-white transition-colors disabled:opacity-50',
             variant === 'danger' ? 'bg-red hover:bg-red-dark' : 'bg-red hover:bg-red-dark'
           )}
         >

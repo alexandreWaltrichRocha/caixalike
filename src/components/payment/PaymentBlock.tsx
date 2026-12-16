@@ -54,7 +54,11 @@ export function PaymentBlock({ initialOrder }: PaymentBlockProps) {
           code: initialOrder.code,
           pixPayload: initialOrder.pix_payload,
           pixQrCode: initialOrder.pix_qr_code,
-          pixMode: initialOrder.pix_payload ? (initialOrder.pix_tx_id ? 'dynamic' : 'static') : null,
+          pixMode: initialOrder.pix_payload
+            ? initialOrder.pix_tx_id
+              ? 'dynamic'
+              : 'static'
+            : null,
           registered: true,
         }
       : null
@@ -99,7 +103,13 @@ export function PaymentBlock({ initialOrder }: PaymentBlockProps) {
       if (myRequest !== requestId.current) return; // seleção mais nova venceu
 
       setSelectedItem((prev) =>
-        prev ? { ...prev, name: data.order.item_name || prev.name, price_cents: data.order.amount_cents } : prev
+        prev
+          ? {
+              ...prev,
+              name: data.order.item_name || prev.name,
+              price_cents: data.order.amount_cents,
+            }
+          : prev
       );
       setOrder({
         code: data.order.code,
@@ -171,7 +181,8 @@ export function PaymentBlock({ initialOrder }: PaymentBlockProps) {
   };
 
   const customCents = parseAmountToCents(customAmount);
-  const customValid = customCents >= CUSTOM_AMOUNT_MIN_CENTS && customCents <= CUSTOM_AMOUNT_MAX_CENTS;
+  const customValid =
+    customCents >= CUSTOM_AMOUNT_MIN_CENTS && customCents <= CUSTOM_AMOUNT_MAX_CENTS;
 
   const handleCustomAmountSubmit = async () => {
     if (!customValid || creating) return;
@@ -200,21 +211,27 @@ export function PaymentBlock({ initialOrder }: PaymentBlockProps) {
   return (
     <div ref={blockRef} style={{ scrollMarginTop: '16px' }}>
       <Card variant="elevated" padding="lg" className="pay-block">
-        <h2 className="text-xl font-bold mb-1.5">💳 Como deseja pagar?</h2>
-        <p className="pay-sub text-muted mb-6">
+        <h2 className="mb-1.5 text-xl font-bold">💳 Como deseja pagar?</h2>
+        <p className="pay-sub mb-6 text-muted">
           PIX instantâneo ou criptomoeda. Digite o valor ou clique em um plano/serviço acima.
         </p>
 
         {selectedItem && (
-          <div className="selected-pill visible mb-6 p-4 bg-blue/10 border border-blue/30 rounded-btn">
-            <div className="flex items-center justify-between flex-wrap gap-2">
+          <div className="selected-pill visible mb-6 rounded-btn border border-blue/30 bg-blue/10 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className="text-green">✓</span>
                 <strong>{selectedItem.name}</strong>
                 <span className="text-muted">—</span>
-                <span className="font-mono text-red">{formatCurrency(selectedItem.price_cents)}</span>
-                {selectedItem.type === 'site_creation' && <span className="text-xs text-muted">(valor inicial)</span>}
-                {selectedItem.type === 'monthly_vip' && <span className="text-xs text-muted">/mês</span>}
+                <span className="font-mono text-red">
+                  {formatCurrency(selectedItem.price_cents)}
+                </span>
+                {selectedItem.type === 'site_creation' && (
+                  <span className="text-xs text-muted">(valor inicial)</span>
+                )}
+                {selectedItem.type === 'monthly_vip' && (
+                  <span className="text-xs text-muted">/mês</span>
+                )}
               </div>
               {!initialOrder && (
                 <Button variant="ghost" size="sm" onClick={reset}>
@@ -227,7 +244,9 @@ export function PaymentBlock({ initialOrder }: PaymentBlockProps) {
 
         {!selectedItem && (
           <div className="mb-6">
-            <label htmlFor="valorPix" className="valor-label">Valor R$</label>
+            <label htmlFor="valorPix" className="valor-label">
+              Valor R$
+            </label>
             <Input
               id="valorPix"
               type="text"
@@ -240,18 +259,24 @@ export function PaymentBlock({ initialOrder }: PaymentBlockProps) {
               className="valor-input max-w-xs"
             />
             {customAmount && customCents > CUSTOM_AMOUNT_MAX_CENTS && (
-              <p className="text-sm mt-2" style={{ color: '#ff6060' }} role="alert">
-                Valor máximo: {formatCurrency(CUSTOM_AMOUNT_MAX_CENTS)}. Para valores maiores, fale conosco pelo WhatsApp.
+              <p className="mt-2 text-sm" style={{ color: '#ff6060' }} role="alert">
+                Valor máximo: {formatCurrency(CUSTOM_AMOUNT_MAX_CENTS)}. Para valores maiores, fale
+                conosco pelo WhatsApp.
               </p>
             )}
-            <Button className="mt-3" onClick={handleCustomAmountSubmit} disabled={!customValid} loading={creating}>
+            <Button
+              className="mt-3"
+              onClick={handleCustomAmountSubmit}
+              disabled={!customValid}
+              loading={creating}
+            >
               Gerar Pagamento
             </Button>
           </div>
         )}
 
         {creating && selectedItem && (
-          <p className="text-center text-muted py-8" role="status" aria-live="polite">
+          <p className="py-8 text-center text-muted" role="status" aria-live="polite">
             Gerando pagamento...
           </p>
         )}
@@ -294,8 +319,8 @@ export function PaymentBlock({ initialOrder }: PaymentBlockProps) {
 
             {!order.registered && (
               <p style={{ fontSize: '12px', color: '#ffb020', marginBottom: '16px' }}>
-                ⚠️ Não conseguimos registrar o pedido agora. O PIX abaixo continua válido: depois de pagar, envie o
-                comprovante pelo WhatsApp informando o código acima.
+                ⚠️ Não conseguimos registrar o pedido agora. O PIX abaixo continua válido: depois de
+                pagar, envie o comprovante pelo WhatsApp informando o código acima.
               </p>
             )}
 
@@ -320,8 +345,9 @@ export function PaymentBlock({ initialOrder }: PaymentBlockProps) {
         )}
 
         {!showPayment && !creating && !error && (
-          <p className="text-center text-muted py-8">
-            Selecione um plano ou serviço acima, ou digite um valor personalizado para gerar o pagamento.
+          <p className="py-8 text-center text-muted">
+            Selecione um plano ou serviço acima, ou digite um valor personalizado para gerar o
+            pagamento.
           </p>
         )}
       </Card>

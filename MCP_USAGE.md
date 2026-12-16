@@ -7,11 +7,13 @@ O **Model Context Protocol (MCP)** permite que IAs (Cursor, Claude, Copilot) int
 ## Configuração
 
 ### 1. Instalar servidores MCP
+
 ```bash
 npm i -D @supabase/mcp-server @vercel/mcp-server @playwright/mcp-server @modelcontextprotocol/server-browser @modelcontextprotocol/server-github
 ```
 
 ### 2. Configurar `.mcp.json` (já incluído no projeto)
+
 ```json
 {
   "mcpServers": {
@@ -25,6 +27,7 @@ npm i -D @supabase/mcp-server @vercel/mcp-server @playwright/mcp-server @modelco
 ```
 
 ### 3. Variáveis de ambiente necessárias
+
 ```bash
 SUPABASE_ACCESS_TOKEN=sbp_xxx        # Supabase Dashboard > Account > Tokens
 SUPABASE_PROJECT_REF=abc123          # Project Settings > General
@@ -38,6 +41,7 @@ PLAYWRIGHT_BROWSER=chromium          # ou firefox/webkit
 ## Casos de Uso no CaixaLike
 
 ### 🔍 Supabase MCP
+
 ```bash
 # Via chat do Cursor/Claude:
 > "Liste todos os pedidos com status 'paid' nas últimas 24h"
@@ -48,6 +52,7 @@ PLAYWRIGHT_BROWSER=chromium          # ou firefox/webkit
 ```
 
 **Comandos úteis:**
+
 - `supabase db diff` - Ver diff de schema
 - `supabase db push` - Aplicar migrations
 - `supabase gen types` - Gerar tipos TypeScript
@@ -56,6 +61,7 @@ PLAYWRIGHT_BROWSER=chromium          # ou firefox/webkit
 ---
 
 ### 🚀 Vercel MCP
+
 ```bash
 > "Faça deploy da branch main para production"
 > "Liste os últimos 10 deploys com status"
@@ -68,6 +74,7 @@ PLAYWRIGHT_BROWSER=chromium          # ou firefox/webkit
 ---
 
 ### 🎭 Playwright MCP
+
 ```bash
 > "Execute o teste e2e payment-flow.spec.ts"
 > "Capture screenshot da página /pedido/CLX6B4MP2G no mobile"
@@ -77,6 +84,7 @@ PLAYWRIGHT_BROWSER=chromium          # ou firefox/webkit
 ```
 
 **Comandos úteis:**
+
 ```bash
 npx playwright test --ui           # Interface visual
 npx playwright test --headed       # Ver execução
@@ -87,6 +95,7 @@ npx playwright show-report         # Ver relatório HTML
 ---
 
 ### 🌐 Browser MCP
+
 ```bash
 > "Abra https://caixalike.com.br/servicos/ e me diga se os filtros funcionam"
 > "Navegue até /admin/pedidos e faça login como admin@caixalike.com.br"
@@ -98,6 +107,7 @@ npx playwright show-report         # Ver relatório HTML
 ---
 
 ### 🐙 GitHub MCP
+
 ```bash
 > "Crie uma issue para adicionar webhook EFI"
 > "Liste PRs abertos com label 'bug'"
@@ -111,6 +121,7 @@ npx playwright show-report         # Ver relatório HTML
 ## Workflows Comuns
 
 ### Debug de Webhook Falhando
+
 ```bash
 1. > "Verifique logs do webhook Mercado Pago nas últimas 1h" (Vercel MCP)
 2. > "Mostre pedidos com status 'pending' há mais de 30min" (Supabase MCP)
@@ -119,6 +130,7 @@ npx playwright show-report         # Ver relatório HTML
 ```
 
 ### Deploy Seguro
+
 ```bash
 1. > "Rode todos os testes unitários e e2e" (Playwright MCP)
 2. > "Verifique se build passa no CI" (GitHub MCP)
@@ -128,6 +140,7 @@ npx playwright show-report         # Ver relatório HTML
 ```
 
 ### Investigação de Bug em Produção
+
 ```bash
 1. > "Busque erro 'PIX timeout' nos logs Vercel última hora"
 2. > "Conte pedidos com pix_tx_id null mas status paid"
@@ -171,6 +184,7 @@ alias cl-logs="vercel logs --follow --token=$VERCEL_TOKEN"
 ## Segurança
 
 ⚠️ **NUNCA** commite tokens no `.mcp.json` ou no repo.
+
 - Use variáveis de ambiente (`${VAR}`)
 - No Cursor/Claude: configure nas settings do MCP
 - Rotacione tokens a cada 90 dias
@@ -180,11 +194,11 @@ alias cl-logs="vercel logs --follow --token=$VERCEL_TOKEN"
 
 ## Troubleshooting
 
-| Problema | Solução |
-|----------|---------|
-| "Connection refused" | Verificar se porta 9222 livre para browser MCP |
-| "Auth failed" | Regenerar tokens, verificar escopos |
-| "Timeout" | Aumentar timeout nas configurações do cliente MCP |
+| Problema             | Solução                                           |
+| -------------------- | ------------------------------------------------- |
+| "Connection refused" | Verificar se porta 9222 livre para browser MCP    |
+| "Auth failed"        | Regenerar tokens, verificar escopos               |
+| "Timeout"            | Aumentar timeout nas configurações do cliente MCP |
 | "Schema out of date" | Rodar `supabase gen types` e `npm run type-check` |
 
 ---

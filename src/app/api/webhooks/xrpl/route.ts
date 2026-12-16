@@ -7,9 +7,10 @@ const RLUSD_CURRENCY = 'RLUSD';
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    
+
     // Verificar assinatura do webhook (Tatum/BlockCypher)
-    const signature = request.headers.get('x-signature') || request.headers.get('x-tatum-signature');
+    const signature =
+      request.headers.get('x-signature') || request.headers.get('x-tatum-signature');
     if (process.env.TATUM_WEBHOOK_SECRET && signature) {
       // TODO: Validar assinatura HMAC do Tatum
     }
@@ -53,7 +54,7 @@ export async function POST(request: NextRequest) {
     // 1. Memo (hex encoded)
     // 2. DestinationTag
     let orderCode = '';
-    
+
     if (tx.Memos && tx.Memos.length > 0) {
       try {
         const memoData = tx.Memos[0].Memo?.MemoData;
@@ -64,7 +65,7 @@ export async function POST(request: NextRequest) {
         console.warn('[Webhook XRPL] Erro ao decodificar memo:', e);
       }
     }
-    
+
     if (!orderCode && tx.DestinationTag) {
       orderCode = `CL${tx.DestinationTag}`;
     }
@@ -79,8 +80,8 @@ export async function POST(request: NextRequest) {
         status: 'pending',
         rlusd_tx_hash: txHash,
         rlusd_address: destination,
-        metadata: { 
-          tx, 
+        metadata: {
+          tx,
           note: 'Pagamento RLUSD sem código de pedido identificado - requer reconciliação manual',
           raw_amount: amount.value,
           raw_currency: amount.currency,

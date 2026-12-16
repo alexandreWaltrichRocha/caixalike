@@ -44,7 +44,9 @@ export default function PedidoPage({ params }: PedidoPageProps) {
     let cancelled = false;
     async function fetchOrder() {
       try {
-        const res = await fetch(`/api/orders/${encodeURIComponent(params.code)}`, { cache: 'no-store' });
+        const res = await fetch(`/api/orders/${encodeURIComponent(params.code)}`, {
+          cache: 'no-store',
+        });
         if (!res.ok) throw new Error('not found');
         const data = (await res.json()) as Order;
         if (!cancelled) setOrder(data);
@@ -67,7 +69,9 @@ export default function PedidoPage({ params }: PedidoPageProps) {
     setPolling(true);
     const id = setInterval(async () => {
       try {
-        const res = await fetch(`/api/orders/${encodeURIComponent(params.code)}`, { cache: 'no-store' });
+        const res = await fetch(`/api/orders/${encodeURIComponent(params.code)}`, {
+          cache: 'no-store',
+        });
         if (!res.ok) return;
         const data = (await res.json()) as Order;
         setOrder(data);
@@ -84,7 +88,8 @@ export default function PedidoPage({ params }: PedidoPageProps) {
     };
   }, [status, params.code]);
 
-  if (loading) return <div className="container py-20 text-center text-muted">Carregando pedido...</div>;
+  if (loading)
+    return <div className="container py-20 text-center text-muted">Carregando pedido...</div>;
   if (!order) return <div className="container py-20 text-center">Pedido não encontrado</div>;
 
   const isPaid = ['paid', 'confirmed'].includes(order.status);
@@ -92,7 +97,13 @@ export default function PedidoPage({ params }: PedidoPageProps) {
 
   return (
     <main className="container">
-      <OrderCode code={order.code} itemName={itemName} amount={order.amount_cents} method={order.payment_method} rlusdHash={order.rlusd_tx_hash || undefined} />
+      <OrderCode
+        code={order.code}
+        itemName={itemName}
+        amount={order.amount_cents}
+        method={order.payment_method}
+        rlusdHash={order.rlusd_tx_hash || undefined}
+      />
       <div className="mb-6 flex items-center gap-3">
         <StatusBadge status={order.status} />
         {order.payment_method === 'pix' && <span className="badge badge-pix">PIX</span>}
@@ -100,7 +111,7 @@ export default function PedidoPage({ params }: PedidoPageProps) {
       </div>
 
       {!isPaid && (
-        <PaymentBlock 
+        <PaymentBlock
           initialOrder={{
             id: order.id,
             code: order.code,
@@ -112,27 +123,57 @@ export default function PedidoPage({ params }: PedidoPageProps) {
             pix_qr_code: order.pix_qr_code || undefined,
             pix_tx_id: order.pix_tx_id || undefined,
           }}
-          onPaid={() => setOrder(prev => prev ? {...prev, status: 'paid'} : null)}
+          onPaid={() => setOrder((prev) => (prev ? { ...prev, status: 'paid' } : null))}
         />
       )}
 
-
       {isPaid && (
         <div className="success-screen" style={{ textAlign: 'center', padding: '40px 0' }}>
-          <div className="success-icon" style={{ fontSize: '52px', marginBottom: '12px' }}>✅</div>
-          <h3 style={{ fontSize: '22px', fontWeight: 900, marginBottom: '8px' }}>Pagamento Confirmado!</h3>
-          <p style={{ fontSize: '14px', color: 'var(--muted)', marginBottom: '24px', maxWidth: '400px', marginLeft: 'auto', marginRight: 'auto' }}>
+          <div className="success-icon" style={{ fontSize: '52px', marginBottom: '12px' }}>
+            ✅
+          </div>
+          <h3 style={{ fontSize: '22px', fontWeight: 900, marginBottom: '8px' }}>
+            Pagamento Confirmado!
+          </h3>
+          <p
+            style={{
+              fontSize: '14px',
+              color: 'var(--muted)',
+              marginBottom: '24px',
+              maxWidth: '400px',
+              marginLeft: 'auto',
+              marginRight: 'auto',
+            }}
+          >
             Seu pedido <strong>{order.code}</strong> foi pago e confirmado.
           </p>
           <p style={{ fontSize: '14px', color: 'var(--muted)', marginBottom: '24px' }}>
             Entraremos em contato em até 24h pelo WhatsApp para alinhar os próximos passos.
           </p>
-          <div className="success-btns" style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <a href={`https://wa.me/${5547984459259}`} target="_blank" rel="noopener noreferrer" className="btn-wpp" style={{
-              display: 'inline-flex', alignItems: 'center', gap: '8px',
-              background: '#25D366', color: '#fff', padding: '12px 22px',
-              borderRadius: '8px', textDecoration: 'none', fontWeight: 700, fontSize: '14px',
-            }}>💬 Falar pelo WhatsApp</a>
+          <div
+            className="success-btns"
+            style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}
+          >
+            <a
+              href={`https://wa.me/${5547984459259}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-wpp"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                background: '#25D366',
+                color: '#fff',
+                padding: '12px 22px',
+                borderRadius: '8px',
+                textDecoration: 'none',
+                fontWeight: 700,
+                fontSize: '14px',
+              }}
+            >
+              💬 Falar pelo WhatsApp
+            </a>
           </div>
         </div>
       )}

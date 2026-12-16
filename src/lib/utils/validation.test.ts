@@ -41,11 +41,13 @@ describe('Validation Schemas', () => {
     });
 
     it('should accept valid order with service_id', () => {
-      expect(orderCreateSchema.safeParse({
-        ...validOrder,
-        plan_id: undefined,
-        service_id: '123e4567-e89b-12d3-a456-426614174000',
-      }).success).toBe(true);
+      expect(
+        orderCreateSchema.safeParse({
+          ...validOrder,
+          plan_id: undefined,
+          service_id: '123e4567-e89b-12d3-a456-426614174000',
+        }).success
+      ).toBe(true);
     });
 
     it('should reject order without plan_id or service_id', () => {
@@ -61,17 +63,21 @@ describe('Validation Schemas', () => {
     });
 
     it('should reject negative amount', () => {
-      expect(orderCreateSchema.safeParse({
-        ...validOrder,
-        amount_cents: -100,
-      }).success).toBe(false);
+      expect(
+        orderCreateSchema.safeParse({
+          ...validOrder,
+          amount_cents: -100,
+        }).success
+      ).toBe(false);
     });
 
     it('should reject invalid payment_method', () => {
-      expect(orderCreateSchema.safeParse({
-        ...validOrder,
-        payment_method: 'boleto' as any,
-      }).success).toBe(false);
+      expect(
+        orderCreateSchema.safeParse({
+          ...validOrder,
+          payment_method: 'boleto' as any,
+        }).success
+      ).toBe(false);
     });
   });
 
@@ -89,24 +95,30 @@ describe('Validation Schemas', () => {
     });
 
     it('should reject short name', () => {
-      expect(contactFormSchema.safeParse({
-        ...validContact,
-        nome: 'J',
-      }).success).toBe(false);
+      expect(
+        contactFormSchema.safeParse({
+          ...validContact,
+          nome: 'J',
+        }).success
+      ).toBe(false);
     });
 
     it('should reject short message', () => {
-      expect(contactFormSchema.safeParse({
-        ...validContact,
-        mensagem: 'Oi',
-      }).success).toBe(false);
+      expect(
+        contactFormSchema.safeParse({
+          ...validContact,
+          mensagem: 'Oi',
+        }).success
+      ).toBe(false);
     });
 
     it('should reject invalid whatsapp', () => {
-      expect(contactFormSchema.safeParse({
-        ...validContact,
-        whatsapp: '123',
-      }).success).toBe(false);
+      expect(
+        contactFormSchema.safeParse({
+          ...validContact,
+          whatsapp: '123',
+        }).success
+      ).toBe(false);
     });
   });
 });

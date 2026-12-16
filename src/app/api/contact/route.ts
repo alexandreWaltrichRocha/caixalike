@@ -7,12 +7,15 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const parsed = contactFormSchema.safeParse(body);
-    
+
     if (!parsed.success) {
-      return NextResponse.json({ 
-        error: 'Dados inválidos', 
-        details: parsed.error.flatten() 
-      }, { status: 400 });
+      return NextResponse.json(
+        {
+          error: 'Dados inválidos',
+          details: parsed.error.flatten(),
+        },
+        { status: 400 }
+      );
     }
 
     const { nome, whatsapp, email, assunto, mensagem } = parsed.data;
@@ -23,7 +26,7 @@ export async function POST(request: NextRequest) {
         const response = await fetch('https://api.resend.com/emails', {
           method: 'POST',
           headers: {
-            'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
+            Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
@@ -53,13 +56,18 @@ export async function POST(request: NextRequest) {
     }
 
     // Também enviar notificação para WhatsApp (opcional)
-    const whatsappMessage = buildContactWhatsAppMessage({ name: nome, whatsapp, subject: assunto, message: mensagem });
+    const whatsappMessage = buildContactWhatsAppMessage({
+      name: nome,
+      whatsapp,
+      subject: assunto,
+      message: mensagem,
+    });
     const whatsappUrl = buildWhatsAppUrl(APP_CONFIG.whatsapp, whatsappMessage);
 
-    return NextResponse.json({ 
-      success: true, 
+    return NextResponse.json({
+      success: true,
       whatsappUrl,
-      message: 'Mensagem recebida! Responderemos em até 24h.' 
+      message: 'Mensagem recebida! Responderemos em até 24h.',
     });
   } catch (error) {
     console.error('[API/contact]', error);

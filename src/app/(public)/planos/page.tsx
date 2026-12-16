@@ -2,7 +2,12 @@ import { Metadata } from 'next';
 import { PlansSection } from '@/components/plans/PlansSection';
 import { PaymentBlock } from '@/components/payment/PaymentBlock';
 import { VipGrid } from '@/components/layout/VipGrid';
-import { jsonLdOrganization, jsonLdWebsite, jsonLdOfferCatalog, jsonLdBreadcrumb } from '@/lib/seo/jsonLd';
+import {
+  jsonLdOrganization,
+  jsonLdWebsite,
+  jsonLdOfferCatalog,
+  jsonLdBreadcrumb,
+} from '@/lib/seo/jsonLd';
 
 export const metadata: Metadata = {
   title: 'Planos VIP Mensais — CaixaLike | Joinville',
@@ -16,7 +21,10 @@ export const metadata: Metadata = {
     'script:ld+json': JSON.stringify([
       jsonLdOrganization(),
       jsonLdWebsite(),
-      jsonLdBreadcrumb([{ name: 'Início', url: '/' }, { name: 'Planos VIP', url: '/planos/' }]),
+      jsonLdBreadcrumb([
+        { name: 'Início', url: '/' },
+        { name: 'Planos VIP', url: '/planos/' },
+      ]),
       jsonLdOfferCatalog('monthly'),
     ]),
   },

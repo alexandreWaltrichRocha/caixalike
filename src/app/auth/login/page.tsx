@@ -40,12 +40,12 @@ function LoginForm() {
   };
 
   return (
-    <main className="min-h-screen bg-black flex items-center justify-center px-4">
-      <div className="w-full max-w-sm bg-s1 border border-border rounded-card p-8">
-        <h1 className="text-2xl font-black tracking-tight text-white mb-1">
+    <main className="flex min-h-screen items-center justify-center bg-black px-4">
+      <div className="w-full max-w-sm rounded-card border border-border bg-s1 p-8">
+        <h1 className="mb-1 text-2xl font-black tracking-tight text-white">
           Caixa<span className="text-red">Like</span>
         </h1>
-        <p className="text-sm text-muted mb-6">Acesso ao painel administrativo</p>
+        <p className="mb-6 text-sm text-muted">Acesso ao painel administrativo</p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input

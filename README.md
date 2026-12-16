@@ -12,25 +12,26 @@
 
 ## 🏗️ Stack Tecnológica
 
-| Camada | Tecnologia | Versão |
-|--------|------------|--------|
-| **Frontend** | Next.js (App Router) + React + TypeScript | 14.2 / 18.3 / 5.5 |
-| **Styling** | Tailwind CSS (Design System dark custom) | 3.4 |
-| **Backend/Banco** | Supabase (PostgreSQL + Auth + Realtime + Storage) | 2.45 |
-| **Deploy/Edge** | Vercel (Serverless + Edge Functions) | Latest |
-| **Pagamentos PIX** | Mercado Pago / EFI / Asaas (webhook + SDK) | Latest |
-| **Pagamentos Crypto** | XRPL (RLUSD) via Tatum/BlockCypher | Latest |
-| **Email** | Resend (transacional) | Latest |
-| **Analytics** | Plausible (privacy-first, GDPR/LGPD) | Latest |
-| **Forms/Validação** | React Hook Form + Zod | 7.52 / 3.23 |
-| **Testes** | Vitest (unit) + Playwright (e2e) | 2.0 / 1.46 |
-| **CI/CD** | GitHub Actions → Vercel | Latest |
+| Camada                | Tecnologia                                        | Versão            |
+| --------------------- | ------------------------------------------------- | ----------------- |
+| **Frontend**          | Next.js (App Router) + React + TypeScript         | 14.2 / 18.3 / 5.5 |
+| **Styling**           | Tailwind CSS (Design System dark custom)          | 3.4               |
+| **Backend/Banco**     | Supabase (PostgreSQL + Auth + Realtime + Storage) | 2.45              |
+| **Deploy/Edge**       | Vercel (Serverless + Edge Functions)              | Latest            |
+| **Pagamentos PIX**    | Mercado Pago / EFI / Asaas (webhook + SDK)        | Latest            |
+| **Pagamentos Crypto** | XRPL (RLUSD) via Tatum/BlockCypher                | Latest            |
+| **Email**             | Resend (transacional)                             | Latest            |
+| **Analytics**         | Plausible (privacy-first, GDPR/LGPD)              | Latest            |
+| **Forms/Validação**   | React Hook Form + Zod                             | 7.52 / 3.23       |
+| **Testes**            | Vitest (unit) + Playwright (e2e)                  | 2.0 / 1.46        |
+| **CI/CD**             | GitHub Actions → Vercel                           | Latest            |
 
 ---
 
 ## ✨ Funcionalidades
 
 ### 🎯 Público
+
 - **Home** — 4 planos de criação de sites (cards interativos)
 - **Serviços** — 31 serviços avulsos em 6 categorias com filtros por tabs
 - **Planos VIP** — 4 planos mensais de suporte (R$ 29–99/mês)
@@ -41,6 +42,7 @@
 - **Pagamento** — Página `/pedido/{code}` com status realtime
 
 ### 💳 Pagamentos
+
 - **PIX Dinâmico** — Mercado Pago / EFI / Asaas (configurável via `PIX_PROVIDER`)
   - QR Code + Copia-e-cola (BR Code EMV válido)
   - Webhook assíncrono → status `paid` em < 3s
@@ -51,12 +53,14 @@
   - Reconciliação manual para pagamentos sem memo
 
 ### 🛡️ Admin (Protegido por RLS + Middleware)
+
 - **Dashboard** — Stats: total, pendentes, pagos + últimos 10 pedidos
 - **Pedidos** — Lista paginada, filtros, ações: Ver/Confirmar/Cancelar
 - **Planos** — CRUD completo (criação + mensais), features multilinha
 - **Serviços** — CRUD por categoria, 31 serviços pré-cadastrados
 
 ### 🔒 Segurança & Qualidade
+
 - **RLS (Row Level Security)** em todas as tabelas
 - **Middleware Next.js** — Auth admin, rate limiting ready
 - **Webhook Signatures** — HMAC SHA256 (MP, EFI, Asaas, Tatum)
@@ -66,6 +70,7 @@
 - **HTTPS Only** — HSTS, SSL automático Vercel
 
 ### ♿ Acessibilidade (WCAG 2.1 AA)
+
 - Skip link, semântica HTML5 (`<main>`, `<nav>`, `<section>`)
 - ARIA labels, roles, live regions (`aria-live="polite"`)
 - Focus visible customizado (`ring-2 ring-red`)
@@ -74,6 +79,7 @@
 - Screen reader testado (NVDA/VoiceOver)
 
 ### 🔍 SEO Completo
+
 - **JSON-LD dinâmico** em todas as páginas:
   - `Organization` + `ProfessionalService` (com `@id` global)
   - `WebSite`, `OfferCatalog` (planos/serviços/mensais)
@@ -141,10 +147,12 @@ caixalike-v2/
 ## 🚀 Quick Start
 
 ### 1. Pré-requisitos
+
 - Node.js 20+
 - Contas: **Vercel**, **Supabase**, **Mercado Pago** (ou EFI/Asaas), **Tatum**, **Resend**
 
 ### 2. Instalação
+
 ```bash
 git clone https://github.com/seu-usuario/caixalike-v2.git
 cd caixalike-v2
@@ -154,6 +162,7 @@ cp .env.example .env.local
 ```
 
 ### 3. Supabase
+
 ```bash
 supabase login
 supabase link --project-ref SEU_PROJECT_REF
@@ -162,12 +171,14 @@ supabase db push
 ```
 
 ### 4. Desenvolvimento
+
 ```bash
 npm run dev
 # http://localhost:3000
 ```
 
 ### 5. Testes
+
 ```bash
 npm run test        # Vitest unit
 npm run test:e2e    # Playwright e2e
@@ -176,6 +187,7 @@ npm run type-check  # TypeScript
 ```
 
 ### 6. Deploy Vercel
+
 ```bash
 # Conectar repo na Vercel
 # Configurar Environment Variables (ver DEPLOY.md)
@@ -186,20 +198,20 @@ npm run type-check  # TypeScript
 
 ## ⚙️ Variáveis de Ambiente
 
-| Variável | Obrigatória | Descrição |
-|----------|-------------|-----------|
-| `NEXT_PUBLIC_SUPABASE_URL` | ✅ | URL do projeto Supabase |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✅ | Chave anon |
-| `SUPABASE_SERVICE_ROLE_KEY` | ✅ | **Server-only** service_role |
-| `NEXT_PUBLIC_APP_URL` | ✅ | `https://caixalike.com.br` |
-| `NEXT_PUBLIC_WHATSAPP_NUMBER` | ✅ | `5547984459259` |
-| `NEXT_PUBLIC_RLUSD_ADDRESS` | ✅ | Endereço XRPL |
-| `MERCADO_PAGO_ACCESS_TOKEN` | ✅ | **Server-only** MP token |
-| `MERCADO_PAGO_WEBHOOK_SECRET` | ✅ | **Server-only** HMAC secret |
-| `RESEND_API_KEY` | ✅ | `re_...` |
-| `CONTACT_EMAIL` | ✅ | `suporte@caixalike.com.br` |
-| `ADMIN_EMAILS` | ✅ | Emails admin (csv) |
-| `CRON_SECRET` | ✅ | `openssl rand -base64 32` |
+| Variável                        | Obrigatória | Descrição                    |
+| ------------------------------- | ----------- | ---------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`      | ✅          | URL do projeto Supabase      |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ✅          | Chave anon                   |
+| `SUPABASE_SERVICE_ROLE_KEY`     | ✅          | **Server-only** service_role |
+| `NEXT_PUBLIC_APP_URL`           | ✅          | `https://caixalike.com.br`   |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER`   | ✅          | `5547984459259`              |
+| `NEXT_PUBLIC_RLUSD_ADDRESS`     | ✅          | Endereço XRPL                |
+| `MERCADO_PAGO_ACCESS_TOKEN`     | ✅          | **Server-only** MP token     |
+| `MERCADO_PAGO_WEBHOOK_SECRET`   | ✅          | **Server-only** HMAC secret  |
+| `RESEND_API_KEY`                | ✅          | `re_...`                     |
+| `CONTACT_EMAIL`                 | ✅          | `suporte@caixalike.com.br`   |
+| `ADMIN_EMAILS`                  | ✅          | Emails admin (csv)           |
+| `CRON_SECRET`                   | ✅          | `openssl rand -base64 32`    |
 
 **Opcionais:** `PIX_PROVIDER` (mercadopago/efi/asaas), `EFI_*`, `ASAAS_*`, `TATUM_*`, `PLAUSIBLE_*`
 
@@ -219,6 +231,7 @@ O projeto inclui **`.mcp.json`** para integração nativa com IAs (Cursor, Claud
 ```
 
 **Exemplos de uso no chat da IA:**
+
 > "Liste pedidos pagos nas últimas 24h" (Supabase MCP)
 > "Deploy preview da PR #42" (Vercel MCP)
 > "Rode teste e2e payment-flow e capture screenshot mobile" (Playwright MCP)
@@ -257,14 +270,14 @@ npx tsx scripts/generate-sitemap.ts
 
 ## 📊 Monitoramento Produção
 
-| Ferramenta | O que monitorar |
-|------------|-----------------|
-| **Vercel** | Functions latency, errors, bandwidth, Core Web Vitals |
-| **Supabase** | DB queries, Realtime connections, Auth, Storage |
-| **Mercado Pago** | Webhooks recebidos, pagamentos aprovados/recusados |
-| **Tatum** | Webhooks XRPL, transações RLUSD detectadas |
-| **Resend** | Emails entregues, bounces, complaints |
-| **Plausible** | Pageviews, eventos custom (`plan_selected`, `pix_generated`, `order_paid`) |
+| Ferramenta       | O que monitorar                                                            |
+| ---------------- | -------------------------------------------------------------------------- |
+| **Vercel**       | Functions latency, errors, bandwidth, Core Web Vitals                      |
+| **Supabase**     | DB queries, Realtime connections, Auth, Storage                            |
+| **Mercado Pago** | Webhooks recebidos, pagamentos aprovados/recusados                         |
+| **Tatum**        | Webhooks XRPL, transações RLUSD detectadas                                 |
+| **Resend**       | Emails entregues, bounces, complaints                                      |
+| **Plausible**    | Pageviews, eventos custom (`plan_selected`, `pix_generated`, `order_paid`) |
 
 ---
 
@@ -293,6 +306,7 @@ npx tsx scripts/generate-sitemap.ts
 ```
 
 **Padrões:**
+
 - Commits: [Conventional Commits](https://www.conventionalcommits.org/)
 - Branches: `feature/`, `fix/`, `chore/`, `docs/`
 - PRs: Template obrigatório, CI deve passar

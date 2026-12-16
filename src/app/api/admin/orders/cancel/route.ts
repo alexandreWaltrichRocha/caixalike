@@ -4,7 +4,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 export async function POST(request: NextRequest) {
   try {
     const { code } = await request.json();
-    
+
     if (!code) {
       return NextResponse.json({ error: 'Código do pedido obrigatório' }, { status: 400 });
     }
@@ -21,7 +21,10 @@ export async function POST(request: NextRequest) {
       .single();
 
     if (error || !order) {
-      return NextResponse.json({ error: 'Pedido não encontrado ou não pode ser cancelado' }, { status: 404 });
+      return NextResponse.json(
+        { error: 'Pedido não encontrado ou não pode ser cancelado' },
+        { status: 404 }
+      );
     }
 
     return NextResponse.json({ success: true, order });

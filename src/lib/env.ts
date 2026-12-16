@@ -19,14 +19,23 @@ function isRealUrl(value: string | undefined | null): value is string {
 
 // ATENÇÃO: process.env.NEXT_PUBLIC_* precisa ser lido literalmente para ser embutido no bundle do navegador.
 export function supabasePublicConfigured(): boolean {
-  return isRealUrl(process.env.NEXT_PUBLIC_SUPABASE_URL) && isRealValue(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+  return (
+    isRealUrl(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
+    isRealValue(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
+  );
 }
 
 export function supabaseServerConfigured(): boolean {
-  return isRealUrl(process.env.NEXT_PUBLIC_SUPABASE_URL) && isRealValue(process.env.SUPABASE_SERVICE_ROLE_KEY);
+  return (
+    isRealUrl(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
+    isRealValue(process.env.SUPABASE_SERVICE_ROLE_KEY)
+  );
 }
 
 /** Mercado Pago: só leitura por padrão. Criar/estornar pagamentos exige MERCADO_PAGO_ENABLED=true. */
 export function mercadoPagoWriteEnabled(): boolean {
-  return process.env.MERCADO_PAGO_ENABLED === 'true' && isRealValue(process.env.MERCADO_PAGO_ACCESS_TOKEN);
+  return (
+    process.env.MERCADO_PAGO_ENABLED === 'true' &&
+    isRealValue(process.env.MERCADO_PAGO_ACCESS_TOKEN)
+  );
 }

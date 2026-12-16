@@ -16,7 +16,14 @@ interface PixModuleProps {
   pixMode?: 'dynamic' | 'static' | null;
 }
 
-export function PixModule({ orderCode, amount, itemName, pixPayload, pixQrCode, pixMode }: PixModuleProps) {
+export function PixModule({
+  orderCode,
+  amount,
+  itemName,
+  pixPayload,
+  pixQrCode,
+  pixMode,
+}: PixModuleProps) {
   const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string>('');
   const [copied, setCopied] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -29,7 +36,10 @@ export function PixModule({ orderCode, amount, itemName, pixPayload, pixQrCode, 
       setLoading(true);
       try {
         if (pixQrCode) {
-          if (!cancelled) setQrCodeDataUrl(pixQrCode.startsWith('data:') ? pixQrCode : `data:image/png;base64,${pixQrCode}`);
+          if (!cancelled)
+            setQrCodeDataUrl(
+              pixQrCode.startsWith('data:') ? pixQrCode : `data:image/png;base64,${pixQrCode}`
+            );
         } else if (pixPayload) {
           const dataUrl = await QRCode.toDataURL(pixPayload, {
             width: 220,
@@ -78,30 +88,58 @@ export function PixModule({ orderCode, amount, itemName, pixPayload, pixQrCode, 
 
   return (
     <Card variant="default" padding="lg" className="pix-module" style={{ marginBottom: '16px' }}>
-      <h3 className="flex items-center gap-2 mb-4">
+      <h3 className="mb-4 flex items-center gap-2">
         📱 PIX Instantâneo
         <span className="badge badge-pix">Instantâneo</span>
       </h3>
 
-      <div className="pix-value-tag font-mono text-red text-2xl font-bold mb-6">{formattedAmount}</div>
+      <div className="pix-value-tag mb-6 font-mono text-2xl font-bold text-red">
+        {formattedAmount}
+      </div>
 
-      <div className="pix-cols" style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '16px', alignItems: 'start' }}>
+      <div
+        className="pix-cols"
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'auto 1fr',
+          gap: '16px',
+          alignItems: 'start',
+        }}
+      >
         <div
           className="qr-box"
-          style={{ background: '#fff', borderRadius: '8px', padding: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: '200px', minHeight: '200px' }}
+          style={{
+            background: '#fff',
+            borderRadius: '8px',
+            padding: '10px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            minWidth: '200px',
+            minHeight: '200px',
+          }}
         >
           {loading ? (
             <div style={{ color: '#555', fontSize: '13px' }}>Gerando QR...</div>
           ) : qrCodeDataUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={qrCodeDataUrl} alt={`QR Code PIX - ${formattedAmount}`} width={180} height={180} />
+            <img
+              src={qrCodeDataUrl}
+              alt={`QR Code PIX - ${formattedAmount}`}
+              width={180}
+              height={180}
+            />
           ) : (
-            <div style={{ color: '#555', fontSize: '13px' }}>QR indisponível — use o copia e cola</div>
+            <div style={{ color: '#555', fontSize: '13px' }}>
+              QR indisponível — use o copia e cola
+            </div>
           )}
         </div>
 
         <div>
-          <label htmlFor="pix-copia-cola" className="sr-only">Código PIX copia e cola</label>
+          <label htmlFor="pix-copia-cola" className="sr-only">
+            Código PIX copia e cola
+          </label>
           <textarea
             ref={textareaRef}
             id="pix-copia-cola"
@@ -135,7 +173,11 @@ export function PixModule({ orderCode, amount, itemName, pixPayload, pixQrCode, 
             </Button>
           </div>
           {copied && (
-            <div className="copy-confirm visible" style={{ color: '#00c875', fontWeight: 600, fontSize: '12px', marginTop: '6px' }} role="status">
+            <div
+              className="copy-confirm visible"
+              style={{ color: '#00c875', fontWeight: 600, fontSize: '12px', marginTop: '6px' }}
+              role="status"
+            >
               ✓ Código copiado! Cole no app do banco.
             </div>
           )}
@@ -143,7 +185,9 @@ export function PixModule({ orderCode, amount, itemName, pixPayload, pixQrCode, 
             Abra o app do banco → Pagar com PIX → Copia e cola → Confirmar.
             {pixMode !== 'dynamic' && (
               <>
-                {' '}No app do banco, o recebedor aparecerá como <strong>{PIX_CONFIG.receiverName}</strong>.
+                {' '}
+                No app do banco, o recebedor aparecerá como{' '}
+                <strong>{PIX_CONFIG.receiverName}</strong>.
               </>
             )}
           </p>

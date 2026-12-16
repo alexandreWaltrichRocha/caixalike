@@ -17,11 +17,7 @@ export function Skeleton({ className, variant = 'text', width, height, ...props 
 
   return (
     <div
-      className={twMerge(
-        'animate-pulse bg-s3',
-        variants[variant],
-        className
-      )}
+      className={twMerge('animate-pulse bg-s3', variants[variant], className)}
       style={{ width, height }}
       {...props}
     />
@@ -30,10 +26,10 @@ export function Skeleton({ className, variant = 'text', width, height, ...props 
 
 export function CardSkeleton() {
   return (
-    <div className="bg-s1 border border-border rounded-card p-6 animate-pulse space-y-4">
+    <div className="animate-pulse space-y-4 rounded-card border border-border bg-s1 p-6">
       <div className="flex items-center gap-4">
         <Skeleton variant="circular" width={48} height={48} />
-        <div className="space-y-2 flex-1">
+        <div className="flex-1 space-y-2">
           <Skeleton variant="text" width="40%" height={24} />
           <Skeleton variant="text" width="60%" height={16} />
         </div>

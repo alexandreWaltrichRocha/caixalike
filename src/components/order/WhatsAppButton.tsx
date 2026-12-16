@@ -11,8 +11,20 @@ interface WhatsAppButtonProps {
   rlusdHash?: string;
 }
 
-export function WhatsAppButton({ orderCode, itemName, amount, method, rlusdHash }: WhatsAppButtonProps) {
-  const message = buildOrderWhatsAppMessage({ code: orderCode, itemName, amountCents: amount, method, rlusdHash });
+export function WhatsAppButton({
+  orderCode,
+  itemName,
+  amount,
+  method,
+  rlusdHash,
+}: WhatsAppButtonProps) {
+  const message = buildOrderWhatsAppMessage({
+    code: orderCode,
+    itemName,
+    amountCents: amount,
+    method,
+    rlusdHash,
+  });
   const url = buildWhatsAppUrl(APP_CONFIG.whatsapp, message);
 
   return (
@@ -35,8 +47,8 @@ export function WhatsAppButton({ orderCode, itemName, amount, method, rlusdHash 
         transition: 'filter 0.15s',
         whiteSpace: 'nowrap',
       }}
-      onMouseEnter={e => e.currentTarget.style.filter = 'brightness(1.08)'}
-      onMouseLeave={e => e.currentTarget.style.filter = 'none'}
+      onMouseEnter={(e) => (e.currentTarget.style.filter = 'brightness(1.08)')}
+      onMouseLeave={(e) => (e.currentTarget.style.filter = 'none')}
     >
       💬 Enviar comprovante no WhatsApp
     </a>

@@ -1,21 +1,30 @@
 import { Metadata } from 'next';
 import { ServicesSection } from '@/components/services/ServicesSection';
 import { PaymentBlock } from '@/components/payment/PaymentBlock';
-import { jsonLdOrganization, jsonLdWebsite, jsonLdOfferCatalog, jsonLdBreadcrumb } from '@/lib/seo/jsonLd';
+import {
+  jsonLdOrganization,
+  jsonLdWebsite,
+  jsonLdOfferCatalog,
+  jsonLdBreadcrumb,
+} from '@/lib/seo/jsonLd';
 
 export const metadata: Metadata = {
   title: 'Serviços Avulsos — CaixaLike | Joinville',
   description: 'Manutenção, SEO, segurança e performance para o seu site. Pague via PIX ou RLUSD.',
   openGraph: {
     title: 'Serviços Avulsos — CaixaLike | Joinville',
-    description: 'Manutenção, SEO, segurança e performance para o seu site. Pague via PIX ou RLUSD.',
+    description:
+      'Manutenção, SEO, segurança e performance para o seu site. Pague via PIX ou RLUSD.',
     images: ['/img/og-image.png'],
   },
   other: {
     'script:ld+json': JSON.stringify([
       jsonLdOrganization(),
       jsonLdWebsite(),
-      jsonLdBreadcrumb([{ name: 'Início', url: '/' }, { name: 'Serviços', url: '/servicos/' }]),
+      jsonLdBreadcrumb([
+        { name: 'Início', url: '/' },
+        { name: 'Serviços', url: '/servicos/' },
+      ]),
       jsonLdOfferCatalog('services'),
     ]),
   },

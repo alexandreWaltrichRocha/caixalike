@@ -66,7 +66,9 @@ function PedidosContent() {
       if (status && status !== 'all') query = query.eq('status', status);
       if (q) {
         const safe = q.replace(/[%,()]/g, ' ');
-        query = query.or(`code.ilike.%${safe}%,customer_name.ilike.%${safe}%,customer_whatsapp.ilike.%${safe}%`);
+        query = query.or(
+          `code.ilike.%${safe}%,customer_name.ilike.%${safe}%,customer_whatsapp.ilike.%${safe}%`
+        );
       }
 
       const { data, count, error } = await query;
@@ -103,7 +105,7 @@ function PedidosContent() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold">Pedidos</h1>
           <p className="text-muted">Gerencie e acompanhe todos os pedidos</p>
@@ -118,14 +120,19 @@ function PedidosContent() {
           <Select
             value={status || 'all'}
             options={statusOptions}
-            onChange={(e) => pushParams({ status: e.target.value === 'all' ? null : e.target.value, page: null })}
+            onChange={(e) =>
+              pushParams({ status: e.target.value === 'all' ? null : e.target.value, page: null })
+            }
             className="w-48"
           />
         </div>
       </div>
 
       {loadError && (
-        <div className="rounded-card border border-red/30 bg-red/10 p-4 text-sm text-red" role="alert">
+        <div
+          className="rounded-card border border-red/30 bg-red/10 p-4 text-sm text-red"
+          role="alert"
+        >
           Erro ao carregar pedidos: {loadError}
         </div>
       )}
@@ -133,15 +140,13 @@ function PedidosContent() {
       <Card variant="elevated">
         <CardContent className="pt-6">
           {orders.length === 0 ? (
-            <div className="text-center py-12 text-muted">
-              Nenhum pedido encontrado
-            </div>
+            <div className="py-12 text-center text-muted">Nenhum pedido encontrado</div>
           ) : (
             <>
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
-                    <tr className="text-left text-sm text-muted border-b border-border">
+                    <tr className="border-b border-border text-left text-sm text-muted">
                       <th className="pb-3 pr-4">Código</th>
                       <th className="pb-3 pr-4">Item</th>
                       <th className="pb-3 pr-4">Cliente</th>
@@ -153,10 +158,14 @@ function PedidosContent() {
                     </tr>
                   </thead>
                   <tbody>
-                    {orders.map(order => (
+                    {orders.map((order) => (
                       <tr key={order.id} className="border-b border-border/50 hover:bg-s2/50">
                         <td className="py-3 pr-4 font-mono text-sm">
-                          <Link href={`/pedido/${order.code}`} target="_blank" className="text-blue hover:underline">
+                          <Link
+                            href={`/pedido/${order.code}`}
+                            target="_blank"
+                            className="text-blue hover:underline"
+                          >
                             {order.code}
                           </Link>
                         </td>
@@ -167,17 +176,33 @@ function PedidosContent() {
                             {order.customer_whatsapp || order.customer_email || '—'}
                           </div>
                         </td>
-                        <td className="py-3 pr-4 font-mono text-red">{formatCurrency(order.amount_cents)}</td>
+                        <td className="py-3 pr-4 font-mono text-red">
+                          {formatCurrency(order.amount_cents)}
+                        </td>
                         <td className="py-3 pr-4">
-                          <span className={order.payment_method === 'pix' ? 'badge badge-pix' : 'badge badge-crypto'}>
+                          <span
+                            className={
+                              order.payment_method === 'pix'
+                                ? 'badge badge-pix'
+                                : 'badge badge-crypto'
+                            }
+                          >
                             {order.payment_method.toUpperCase()}
                           </span>
                         </td>
-                        <td className="py-3 pr-4"><StatusBadge status={order.status} /></td>
-                        <td className="py-3 pr-4 text-sm text-muted">{formatRelativeTime(order.created_at)}</td>
+                        <td className="py-3 pr-4">
+                          <StatusBadge status={order.status} />
+                        </td>
+                        <td className="py-3 pr-4 text-sm text-muted">
+                          {formatRelativeTime(order.created_at)}
+                        </td>
                         <td className="py-3 pr-4">
                           <div className="flex items-center gap-2">
-                            <Link href={`/pedido/${order.code}`} target="_blank" className="btn-ghost btn-sm">
+                            <Link
+                              href={`/pedido/${order.code}`}
+                              target="_blank"
+                              className="btn-ghost btn-sm"
+                            >
                               Ver
                             </Link>
                             {order.status === 'paid' && (
@@ -208,7 +233,7 @@ function PedidosContent() {
 
               {/* Paginação */}
               {totalPages > 1 && (
-                <div className="flex items-center justify-center gap-2 mt-6">
+                <div className="mt-6 flex items-center justify-center gap-2">
                   <Button
                     variant="secondary"
                     size="sm"

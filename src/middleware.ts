@@ -10,7 +10,8 @@ export async function middleware(request: NextRequest) {
 
   // Sem Supabase configurado não há como autenticar: bloqueia o admin (fail-closed)
   if (!supabasePublicConfigured()) {
-    if (isAdminApi) return NextResponse.json({ error: 'Autenticação indisponível' }, { status: 503 });
+    if (isAdminApi)
+      return NextResponse.json({ error: 'Autenticação indisponível' }, { status: 503 });
     return NextResponse.redirect(new URL('/', request.url));
   }
 

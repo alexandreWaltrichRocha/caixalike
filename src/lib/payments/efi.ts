@@ -42,9 +42,7 @@ export function configureEfi(config: EfiConfig) {
 async function getEfiToken(): Promise<string> {
   if (!efiConfig) throw new Error('EFI não configurado');
 
-  const auth = Buffer.from(
-    `${efiConfig.clientId}:${efiConfig.clientSecret}`
-  ).toString('base64');
+  const auth = Buffer.from(`${efiConfig.clientId}:${efiConfig.clientSecret}`).toString('base64');
 
   const url = efiConfig.sandbox
     ? 'https://pix-h.api.efipay.com.br/oauth/token'
@@ -66,7 +64,17 @@ async function getEfiToken(): Promise<string> {
 
 export async function createEfiPix(params: EfiPixRequest): Promise<EfiPixResponse> {
   const token = await getEfiToken();
-  const { orderCode, amountCents, description, payerEmail, payerPhone, payerCpfCnpj, payerName, webhookUrl, expiresInMinutes = 30 } = params;
+  const {
+    orderCode,
+    amountCents,
+    description,
+    payerEmail,
+    payerPhone,
+    payerCpfCnpj,
+    payerName,
+    webhookUrl,
+    expiresInMinutes = 30,
+  } = params;
 
   const body = {
     calendario: {
@@ -77,9 +85,7 @@ export async function createEfiPix(params: EfiPixRequest): Promise<EfiPixRespons
     },
     chave: process.env.EFI_PIX_KEY || '', // Chave PIX cadastrada na EFI
     solicitacaoPagador: description,
-    infoAdicionais: [
-      { nome: 'Pedido', valor: orderCode },
-    ],
+    infoAdicionais: [{ nome: 'Pedido', valor: orderCode }],
     ...(payerCpfCnpj && {
       devedor: {
         cpf: payerCpfCnpj.length === 11 ? payerCpfCnpj : undefined,
@@ -108,12 +114,9 @@ export async function createEfiPix(params: EfiPixRequest): Promise<EfiPixRespons
   if (!response.ok) throw new Error(`EFI Create PIX error: ${JSON.stringify(data)}`);
 
   // Buscar QR Code
-  const qrResponse = await fetch(
-    `${url.replace('/v2/cob', '/v2/loc')}/${data.loc.id}/qrcode`,
-    {
-      headers: { Authorization: `Bearer ${token}` },
-    }
-  );
+  const qrResponse = await fetch(`${url.replace('/v2/cob', '/v2/loc')}/${data.loc.id}/qrcode`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
   const qrData = await qrResponse.json();
 
   // Configurar webhook
@@ -159,11 +162,11 @@ async function configureEfiWebhook(token: string, webhookUrl: string) {
 export async function handleEfiWebhook(payload: any) {
   // EFI envia: { pix: [{ txid, valor, horario, ... }] }
   const pixArray = payload.pix || [];
-  
+
   for (const pix of pixArray) {
     const orderCode = pix.txid;
     const amountCents = Math.round(parseFloat(pix.valor) * 100);
-    
+
     const { data: order } = await supabaseAdmin
       .from('orders')
       .select('*')

@@ -11,7 +11,9 @@ import { mercadoPagoWriteEnabled } from '@/lib/env';
 /** Mercado Pago em MODO LEITURA: consultar pagamentos e validar webhook é permitido; criar/estornar não. */
 function assertWriteEnabled() {
   if (!mercadoPagoWriteEnabled()) {
-    throw new Error('Mercado Pago em modo somente leitura (defina MERCADO_PAGO_ENABLED=true para habilitar execução)');
+    throw new Error(
+      'Mercado Pago em modo somente leitura (defina MERCADO_PAGO_ENABLED=true para habilitar execução)'
+    );
   }
 }
 
@@ -35,11 +37,11 @@ export interface MercadoPagoPixRequest {
 
 export interface MercadoPagoPixResponse {
   pixTxId: string;
-  qrCode: string;           // Base64
-  qrCodeBase64: string;     // Base64 (alias)
-  pixCopiaCola: string;     // Payload EMV
+  qrCode: string; // Base64
+  qrCodeBase64: string; // Base64 (alias)
+  pixCopiaCola: string; // Payload EMV
   expiresAt: string;
-  paymentUrl: string;       // URL do checkout MP (fallback)
+  paymentUrl: string; // URL do checkout MP (fallback)
 }
 
 export async function createMercadoPagoPix(

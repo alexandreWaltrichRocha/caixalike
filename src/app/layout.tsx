@@ -11,7 +11,15 @@ export const metadata: Metadata = {
     template: '%s | CaixaLike',
   },
   description: 'Sites profissionais prontos para vender. Pague na hora via PIX ou RLUSD.',
-  keywords: ['criação de sites', 'desenvolvimento web', 'PIX', 'RLUSD', 'Joinville', 'manutenção de sites', 'hospedagem'],
+  keywords: [
+    'criação de sites',
+    'desenvolvimento web',
+    'PIX',
+    'RLUSD',
+    'Joinville',
+    'manutenção de sites',
+    'hospedagem',
+  ],
   authors: [{ name: 'CaixaLike', url: 'https://caixalike.com.br' }],
   creator: 'CaixaLike',
   publisher: 'CaixaLike',
@@ -53,18 +61,14 @@ export const viewport: Viewport = {
   maximumScale: 5,
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" className="h-full">
       <head>
         <link rel="preconnect" href="https://ddwl4m2hdecbv.cloudfront.net" />
         <link rel="dns-prefetch" href="https://ddwl4m2hdecbv.cloudfront.net" />
       </head>
-      <body className="h-full flex flex-col">
+      <body className="flex h-full flex-col">
         <Providers>
           <a href="#main-content" className="skip-link">
             Pular para o conteúdo

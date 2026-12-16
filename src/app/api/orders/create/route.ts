@@ -45,10 +45,7 @@ function resolvePixProvider(): 'mercadopago' | 'efi' | 'asaas' | 'static' {
 }
 
 /** Busca no banco (por UUID ou slug); se não achar, cai no catálogo estático. O preço NUNCA vem do navegador. */
-async function resolveItem(
-  kind: 'plan' | 'service',
-  ref: string
-): Promise<ResolvedItem | null> {
+async function resolveItem(kind: 'plan' | 'service', ref: string): Promise<ResolvedItem | null> {
   if (isSupabaseConfigured()) {
     try {
       const table = kind === 'plan' ? 'plans' : 'services';
@@ -221,7 +218,9 @@ export async function POST(request: NextRequest) {
             .from('orders')
             .update({ pix_payload, updated_at: new Date().toISOString() })
             .eq('code', orderCode)
-            .then(({ error }) => error && console.warn('[orders/create] update pix_payload:', error));
+            .then(
+              ({ error }) => error && console.warn('[orders/create] update pix_payload:', error)
+            );
         }
       }
     }
@@ -241,7 +240,12 @@ export async function POST(request: NextRequest) {
         pix_qr_code,
         pix_tx_id,
         ...(payment_method === 'rlusd'
-          ? { rlusd_address: APP_CONFIG.rlusdAddress, network: 'XRPL', currency: 'RLUSD', memo: orderCode }
+          ? {
+              rlusd_address: APP_CONFIG.rlusdAddress,
+              network: 'XRPL',
+              currency: 'RLUSD',
+              memo: orderCode,
+            }
           : {}),
       },
       whatsappUrl: buildWhatsAppUrl(

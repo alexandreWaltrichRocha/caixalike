@@ -9,11 +9,11 @@ export async function POST(request: NextRequest) {
   try {
     const payload = await request.text();
     const body = JSON.parse(payload);
-    
+
     // Validar assinatura HMAC
     const signature = request.headers.get('x-signature');
     const requestId = request.headers.get('x-request-id');
-    
+
     const secret = process.env.MERCADO_PAGO_WEBHOOK_SECRET;
     if (secret) {
       const isValid =
@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
 
     // Buscar detalhes do pagamento
     const mpPayment = await getMercadoPagoPayment(paymentId);
-    
+
     const orderCode = mpPayment.external_reference;
     const status = mpPayment.status;
 
@@ -93,14 +93,12 @@ export async function POST(request: NextRequest) {
 
     if (newStatus === 'paid') {
       updateData.paid_at = new Date().toISOString();
-      updateData.pix_qr_code = mpPayment.point_of_interaction?.transaction_data?.qr_code_base64 || null;
+      updateData.pix_qr_code =
+        mpPayment.point_of_interaction?.transaction_data?.qr_code_base64 || null;
       updateData.pix_payload = mpPayment.point_of_interaction?.transaction_data?.qr_code || null;
     }
 
-    await supabaseAdmin
-      .from('orders')
-      .update(updateData)
-      .eq('code', orderCode);
+    await supabaseAdmin.from('orders').update(updateData).eq('code', orderCode);
 
     // Disparar notificação assíncrona (não aguardar)
     notifyOrderUpdate(orderCode, newStatus).catch(console.error);

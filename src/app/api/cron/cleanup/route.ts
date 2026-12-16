@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
     // 1. Marcar pedidos PIX expirados como 'expired'
     const { data: expiredPix, error: expiredError } = await supabaseAdmin
       .from('orders')
-      .update({ 
+      .update({
         status: 'expired',
         updated_at: now,
       })
@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
     // 2. Marcar pedidos RLUSD antigos como 'expired' (24h)
     const { data: expiredRlusd, error: rlusdError } = await supabaseAdmin
       .from('orders')
-      .update({ 
+      .update({
         status: 'expired',
         updated_at: now,
       })

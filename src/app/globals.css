@@ -26,8 +26,8 @@
   }
 
   body {
-    @apply bg-black text-white font-sans antialiased;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    @apply bg-black font-sans text-white antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
 
   ::selection {
@@ -35,7 +35,7 @@
   }
 
   ::-webkit-scrollbar {
-    @apply w-2 h-2;
+    @apply h-2 w-2;
   }
 
   ::-webkit-scrollbar-track {
@@ -43,13 +43,13 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    @apply bg-s3 rounded-full;
+    @apply rounded-full bg-s3;
   }
 }
 
 @layer components {
   .skip-link {
-    @apply absolute left-4 -top-12 z-50 bg-red text-white font-semibold px-4 py-2 transition-all;
+    @apply absolute -top-12 left-4 z-50 bg-red px-4 py-2 font-semibold text-white transition-all;
   }
 
   .skip-link:focus {

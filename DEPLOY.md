@@ -40,6 +40,7 @@ supabase db push
 ## 2. Configurar Provedor PIX
 
 ### Mercado Pago (Recomendado)
+
 ```bash
 # 1. Criar app em https://developers.mercadopago.com.br
 # 2. Configurar credenciais de produção
@@ -49,6 +50,7 @@ supabase db push
 ```
 
 ### EFI (Gerencianet)
+
 ```bash
 # 1. Conta homologada na EFI
 # 2. Certificado .p12 + senha
@@ -57,6 +59,7 @@ supabase db push
 ```
 
 ### Asaas
+
 ```bash
 # 1. Conta Asaas com PIX habilitado
 # 2. API Key v3
@@ -85,35 +88,37 @@ supabase db push
 Acesse **Vercel Dashboard > Project > Settings > Environment Variables**:
 
 ### Obrigatórias
-| Variável | Descrição |
-|----------|-----------|
-| `NEXT_PUBLIC_SUPABASE_URL` | URL do projeto Supabase |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Chave anon do Supabase |
-| `SUPABASE_SERVICE_ROLE_KEY` | **Server-only** - service_role key |
-| `NEXT_PUBLIC_APP_URL` | `https://caixalike.com.br` |
-| `NEXT_PUBLIC_WHATSAPP_NUMBER` | `5547984459259` (só dígitos) |
-| `NEXT_PUBLIC_RLUSD_ADDRESS` | `rH5yzozYmmHZdAfHJQwAZyUAJt1uek6gYQ` |
-| `MERCADO_PAGO_ACCESS_TOKEN` | **Server-only** - Access token MP |
-| `MERCADO_PAGO_WEBHOOK_SECRET` | **Server-only** - Secret do webhook MP |
-| `RESEND_API_KEY` | **Server-only** - `re_...` |
-| `CONTACT_EMAIL` | `suporte@caixalike.com.br` |
-| `ADMIN_EMAILS` | `admin@caixalike.com.br,outro@email.com` |
-| `CRON_SECRET` | `openssl rand -base64 32` |
+
+| Variável                        | Descrição                                |
+| ------------------------------- | ---------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`      | URL do projeto Supabase                  |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Chave anon do Supabase                   |
+| `SUPABASE_SERVICE_ROLE_KEY`     | **Server-only** - service_role key       |
+| `NEXT_PUBLIC_APP_URL`           | `https://caixalike.com.br`               |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER`   | `5547984459259` (só dígitos)             |
+| `NEXT_PUBLIC_RLUSD_ADDRESS`     | `rH5yzozYmmHZdAfHJQwAZyUAJt1uek6gYQ`     |
+| `MERCADO_PAGO_ACCESS_TOKEN`     | **Server-only** - Access token MP        |
+| `MERCADO_PAGO_WEBHOOK_SECRET`   | **Server-only** - Secret do webhook MP   |
+| `RESEND_API_KEY`                | **Server-only** - `re_...`               |
+| `CONTACT_EMAIL`                 | `suporte@caixalike.com.br`               |
+| `ADMIN_EMAILS`                  | `admin@caixalike.com.br,outro@email.com` |
+| `CRON_SECRET`                   | `openssl rand -base64 32`                |
 
 ### Opcionais (se usar)
-| Variável | Descrição |
-|----------|-----------|
-| `PIX_PROVIDER` | `mercadopago` / `efi` / `asaas` |
-| `EFI_CLIENT_ID` | Client ID EFI |
-| `EFI_CLIENT_SECRET` | Client Secret EFI |
-| `EFI_PIX_CERT_PATH` | Caminho do cert .p12 (Vercel Blob) |
-| `EFI_PIX_CERT_PASSWORD` | Senha do certificado |
-| `ASAAS_API_KEY` | API Key Asaas v3 |
-| `ASAAS_WEBHOOK_SECRET` | Secret webhook Asaas |
-| `TATUM_API_KEY` | API Key Tatum |
-| `TATUM_WEBHOOK_SECRET` | Secret webhook Tatum |
-| `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | `caixalike.com.br` |
-| `NEXT_PUBLIC_PLAUSIBLE_API_HOST` | `https://plausible.io` |
+
+| Variável                         | Descrição                          |
+| -------------------------------- | ---------------------------------- |
+| `PIX_PROVIDER`                   | `mercadopago` / `efi` / `asaas`    |
+| `EFI_CLIENT_ID`                  | Client ID EFI                      |
+| `EFI_CLIENT_SECRET`              | Client Secret EFI                  |
+| `EFI_PIX_CERT_PATH`              | Caminho do cert .p12 (Vercel Blob) |
+| `EFI_PIX_CERT_PASSWORD`          | Senha do certificado               |
+| `ASAAS_API_KEY`                  | API Key Asaas v3                   |
+| `ASAAS_WEBHOOK_SECRET`           | Secret webhook Asaas               |
+| `TATUM_API_KEY`                  | API Key Tatum                      |
+| `TATUM_WEBHOOK_SECRET`           | Secret webhook Tatum               |
+| `NEXT_PUBLIC_PLAUSIBLE_DOMAIN`   | `caixalike.com.br`                 |
+| `NEXT_PUBLIC_PLAUSIBLE_API_HOST` | `https://plausible.io`             |
 
 ---
 
@@ -156,6 +161,7 @@ Acesse **Vercel Dashboard > Project > Settings > Environment Variables**:
 ## 7. Verificação Pós-Deploy
 
 ### Checklist Funcional
+
 - [ ] Home carrega com 4 planos
 - [ ] Serviços: 31 serviços, 6 categorias, filtros funcionando
 - [ ] Planos VIP: 4 planos mensais
@@ -169,6 +175,7 @@ Acesse **Vercel Dashboard > Project > Settings > Environment Variables**:
 - [ ] Cron job: `/api/cron/cleanup` executa a cada 15min
 
 ### Checklist Técnico
+
 - [ ] HTTPS + HSTS ativo
 - [ ] CSP headers configurados
 - [ ] Sitemap.xml acessível
@@ -183,15 +190,18 @@ Acesse **Vercel Dashboard > Project > Settings > Environment Variables**:
 ## 8. Monitoramento
 
 ### Vercel
+
 - Analytics > Functions > Monitorar latência e erros
 - Logs > Filtrar por `/api/webhooks/`
 
 ### Supabase
+
 - Dashboard > Logs > Database > Filtrar por `orders`
 - Realtime > Verificar canais `order:*`
 - Auth > Usuários admin
 
 ### Externos
+
 - Mercado Pago > Atividade > Webhooks
 - Tatum > Webhooks > Logs
 - Resend > Logs > Emails enviados
@@ -212,14 +222,14 @@ vercel rollback [deployment-url] --token=$VERCEL_TOKEN
 
 ## 10. Suporte e Escala
 
-| Componente | Limite Atual | Escala |
-|------------|--------------|--------|
-| Vercel Functions | 100GB-h/mês | Pro Plan |
-| Supabase DB | 500MB | Pro Plan (8GB+) |
-| Supabase Realtime | 200 conexões | Pro Plan |
-| Mercado Pago | Ilimitado | - |
-| Tatum Webhooks | 1000/mês | Plano pago |
-| Resend | 3000/mês | Plano pago |
+| Componente        | Limite Atual | Escala          |
+| ----------------- | ------------ | --------------- |
+| Vercel Functions  | 100GB-h/mês  | Pro Plan        |
+| Supabase DB       | 500MB        | Pro Plan (8GB+) |
+| Supabase Realtime | 200 conexões | Pro Plan        |
+| Mercado Pago      | Ilimitado    | -               |
+| Tatum Webhooks    | 1000/mês     | Plano pago      |
+| Resend            | 3000/mês     | Plano pago      |
 
 ---
 
@@ -232,4 +242,4 @@ vercel rollback [deployment-url] --token=$VERCEL_TOKEN
 
 ---
 
-*Última atualização: Dezembro 2026*
+_Última atualização: Dezembro 2026_

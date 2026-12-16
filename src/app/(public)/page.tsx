@@ -37,7 +37,7 @@ export default function HomePage() {
 
       <main id="conteudo" className="container">
         <PlansSection type="creation" />
-        
+
         <PaymentBlock />
 
         <Banner

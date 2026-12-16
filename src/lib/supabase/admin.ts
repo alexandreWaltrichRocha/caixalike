@@ -10,7 +10,9 @@ let _client: SupabaseClient | null = null;
 function getClient(): SupabaseClient {
   if (!_client) {
     if (!isSupabaseConfigured()) {
-      throw new Error('Supabase não configurado (NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY)');
+      throw new Error(
+        'Supabase não configurado (NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY)'
+      );
     }
     _client = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,

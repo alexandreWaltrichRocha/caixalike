@@ -1,30 +1,38 @@
 import { z } from 'zod';
 
-export const phoneSchema = z.string()
+export const phoneSchema = z
+  .string()
   .min(10, 'WhatsApp inválido')
   .max(20)
   .regex(/^\+?\d{10,15}$/, 'Use apenas números com DDI/DDD');
 
 export const emailSchema = z.string().email('E-mail inválido').optional().or(z.literal(''));
 
-export const orderCreateSchema = z.object({
-  // UUID (banco) ou slug (catálogo estático)
-  plan_id: z.string().min(1).max(100).optional(),
-  service_id: z.string().min(1).max(100).optional(),
-  // Valor livre digitado pelo cliente (centavos). Só vale quando não há plano/serviço.
-  custom_amount_cents: z.number().int().min(1, 'Valor mínimo R$ 0,01').max(5_000_000, 'Valor máximo R$ 50.000,00').optional(),
-  type: z.enum(['site_creation', 'monthly_vip', 'service']).optional(),
-  // Ignorado para planos/serviços (o preço vem do servidor); mantido por compatibilidade
-  amount_cents: z.number().int().positive('Valor deve ser positivo').optional(),
-  payment_method: z.enum(['pix', 'rlusd']),
-  customer_name: z.string().min(2).max(100).optional(),
-  customer_whatsapp: phoneSchema.optional(),
-  customer_email: emailSchema,
-  metadata: z.record(z.unknown()).optional(),
-}).refine(data => data.plan_id || data.service_id || data.custom_amount_cents, {
-  message: 'Selecione um plano ou serviço, ou informe um valor',
-  path: ['plan_id'],
-});
+export const orderCreateSchema = z
+  .object({
+    // UUID (banco) ou slug (catálogo estático)
+    plan_id: z.string().min(1).max(100).optional(),
+    service_id: z.string().min(1).max(100).optional(),
+    // Valor livre digitado pelo cliente (centavos). Só vale quando não há plano/serviço.
+    custom_amount_cents: z
+      .number()
+      .int()
+      .min(1, 'Valor mínimo R$ 0,01')
+      .max(5_000_000, 'Valor máximo R$ 50.000,00')
+      .optional(),
+    type: z.enum(['site_creation', 'monthly_vip', 'service']).optional(),
+    // Ignorado para planos/serviços (o preço vem do servidor); mantido por compatibilidade
+    amount_cents: z.number().int().positive('Valor deve ser positivo').optional(),
+    payment_method: z.enum(['pix', 'rlusd']),
+    customer_name: z.string().min(2).max(100).optional(),
+    customer_whatsapp: phoneSchema.optional(),
+    customer_email: emailSchema,
+    metadata: z.record(z.unknown()).optional(),
+  })
+  .refine((data) => data.plan_id || data.service_id || data.custom_amount_cents, {
+    message: 'Selecione um plano ou serviço, ou informe um valor',
+    path: ['plan_id'],
+  });
 
 export const contactFormSchema = z.object({
   nome: z.string().min(2, 'Nome muito curto').max(100),

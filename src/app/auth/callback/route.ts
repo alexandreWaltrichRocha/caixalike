@@ -8,7 +8,8 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get('code');
   const nextParam = searchParams.get('next') || '/admin/dashboard';
   // Só aceita caminhos internos (evita redirecionamento para outro site)
-  const next = nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : '/admin/dashboard';
+  const next =
+    nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : '/admin/dashboard';
 
   if (code) {
     const supabase = await createClient();

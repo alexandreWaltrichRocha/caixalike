@@ -17,7 +17,7 @@ describe('Payment Generator', () => {
       const code = generateOrderCode();
       const validChars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       const suffix = code.slice(2);
-      expect(suffix.split('').every(c => validChars.includes(c))).toBe(true);
+      expect(suffix.split('').every((c) => validChars.includes(c))).toBe(true);
     });
 
     it('should generate unique codes', () => {
@@ -32,7 +32,7 @@ describe('Payment Generator', () => {
       const code = generateOrderCode();
       const ambiguous = ['I', 'O', '0', '1', 'l'];
       const suffix = code.slice(2);
-      expect(suffix.split('').some(c => ambiguous.includes(c))).toBe(false);
+      expect(suffix.split('').some((c) => ambiguous.includes(c))).toBe(false);
     });
   });
 

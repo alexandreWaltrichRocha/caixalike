@@ -79,8 +79,12 @@ export default function ContatoPage() {
         <section className="hero" style={{ paddingBottom: '24px' }}>
           <div className="container">
             <span className="hero-badge">Fale Conosco</span>
-            <h1 className="hero-title">Vamos <span className="text-red">conversar?</span></h1>
-            <p className="hero-text">Tire dúvidas, solicite orçamentos ou entre para a rede de parceiros CaixaLike.</p>
+            <h1 className="hero-title">
+              Vamos <span className="text-red">conversar?</span>
+            </h1>
+            <p className="hero-text">
+              Tire dúvidas, solicite orçamentos ou entre para a rede de parceiros CaixaLike.
+            </p>
           </div>
         </section>
 
@@ -90,20 +94,43 @@ export default function ContatoPage() {
             <h3>Mensagem enviada!</h3>
             <p>Recebemos seu contato e responderemos em até 24h pelo WhatsApp.</p>
             <div className="success-btns">
-              <a href="https://wa.me/5547984459259" target="_blank" rel="noopener noreferrer" className="btn-wpp">💬 Falar pelo WhatsApp</a>
+              <a
+                href="https://wa.me/5547984459259"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-wpp"
+              >
+                💬 Falar pelo WhatsApp
+              </a>
             </div>
-            <button onClick={() => setSubmitted(false)} className="btn-outline" style={{ marginTop: '16px' }}>Enviar outra mensagem</button>
+            <button
+              onClick={() => setSubmitted(false)}
+              className="btn-outline"
+              style={{ marginTop: '16px' }}
+            >
+              Enviar outra mensagem
+            </button>
           </div>
 
           <section aria-labelledby="canais-diretos">
             <span className="section-label">Canais diretos</span>
             <div className="vip-grid">
-              <a href="https://wa.me/5547984459259" target="_blank" rel="noopener noreferrer" className="vip-card wpp">
+              <a
+                href="https://wa.me/5547984459259"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="vip-card wpp"
+              >
                 <div className="vip-icon">💬</div>
                 <div className="vip-title">WhatsApp</div>
                 <div className="vip-desc">(47) 98445-9259</div>
               </a>
-              <a href="https://www.instagram.com/caixalike/" target="_blank" rel="noopener noreferrer" className="vip-card ig">
+              <a
+                href="https://www.instagram.com/caixalike/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="vip-card ig"
+              >
                 <div className="vip-icon">📸</div>
                 <div className="vip-title">Instagram</div>
                 <div className="vip-desc">@caixalike</div>
@@ -120,8 +147,12 @@ export default function ContatoPage() {
       <section className="hero" style={{ paddingBottom: '24px' }}>
         <div className="container">
           <span className="hero-badge">Fale Conosco</span>
-          <h1 className="hero-title">Vamos <span className="text-red">conversar?</span></h1>
-          <p className="hero-text">Tire dúvidas, solicite orçamentos ou entre para a rede de parceiros CaixaLike.</p>
+          <h1 className="hero-title">
+            Vamos <span className="text-red">conversar?</span>
+          </h1>
+          <p className="hero-text">
+            Tire dúvidas, solicite orçamentos ou entre para a rede de parceiros CaixaLike.
+          </p>
         </div>
       </section>
 
@@ -131,36 +162,96 @@ export default function ContatoPage() {
           <p className="sub">Respondemos em até 24h pelo WhatsApp ou e-mail.</p>
 
           <div className="frow">
-            <Input {...register('nome')} label="Nome completo *" placeholder="Seu nome" error={errors.nome?.message} required />
-            <Input {...register('whatsapp')} label="WhatsApp *" placeholder="(47) 9 9999-9999" error={errors.whatsapp?.message} onChange={e => register('whatsapp').onChange({ target: { value: maskPhone(e.target.value), name: 'whatsapp' } })} required />
+            <Input
+              {...register('nome')}
+              label="Nome completo *"
+              placeholder="Seu nome"
+              error={errors.nome?.message}
+              required
+            />
+            <Input
+              {...register('whatsapp')}
+              label="WhatsApp *"
+              placeholder="(47) 9 9999-9999"
+              error={errors.whatsapp?.message}
+              onChange={(e) =>
+                register('whatsapp').onChange({
+                  target: { value: maskPhone(e.target.value), name: 'whatsapp' },
+                })
+              }
+              required
+            />
           </div>
 
-          <Input {...register('email')} label="E-mail" type="email" placeholder="seu@email.com" error={errors.email?.message} />
+          <Input
+            {...register('email')}
+            label="E-mail"
+            type="email"
+            placeholder="seu@email.com"
+            error={errors.email?.message}
+          />
 
-          <Select {...register('assunto')} label="Assunto *" options={assuntoOptions} error={errors.assunto?.message} required />
+          <Select
+            {...register('assunto')}
+            label="Assunto *"
+            options={assuntoOptions}
+            error={errors.assunto?.message}
+            required
+          />
 
-          <Textarea {...register('mensagem')} label="Mensagem *" placeholder="Descreva o que você precisa..." error={errors.mensagem?.message} required />
+          <Textarea
+            {...register('mensagem')}
+            label="Mensagem *"
+            placeholder="Descreva o que você precisa..."
+            error={errors.mensagem?.message}
+            required
+          />
 
           <Button type="submit" className="btn-submit" fullWidth loading={submitting}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <path d="M22 2L11 13" />
               <path d="M22 2L15 22 11 13 2 9l20-7z" />
             </svg>
             {submitting ? 'Enviando…' : 'Enviar mensagem'}
           </Button>
 
-          <p className="form-note">🔒 Usamos seus dados apenas para responder ao seu contato. Saiba mais na <a href="/privacidade/" className="text-red">Política de Privacidade</a>. Resposta em até 24h.</p>
+          <p className="form-note">
+            🔒 Usamos seus dados apenas para responder ao seu contato. Saiba mais na{' '}
+            <a href="/privacidade/" className="text-red">
+              Política de Privacidade
+            </a>
+            . Resposta em até 24h.
+          </p>
         </form>
 
         <section aria-labelledby="canais-diretos">
           <span className="section-label">Canais diretos</span>
           <div className="vip-grid">
-            <a href="https://wa.me/5547984459259" target="_blank" rel="noopener noreferrer" className="vip-card wpp">
+            <a
+              href="https://wa.me/5547984459259"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="vip-card wpp"
+            >
               <div className="vip-icon">💬</div>
               <div className="vip-title">WhatsApp</div>
               <div className="vip-desc">(47) 98445-9259</div>
             </a>
-            <a href="https://www.instagram.com/caixalike/" target="_blank" rel="noopener noreferrer" className="vip-card ig">
+            <a
+              href="https://www.instagram.com/caixalike/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="vip-card ig"
+            >
               <div className="vip-icon">📸</div>
               <div className="vip-title">Instagram</div>
               <div className="vip-desc">@caixalike</div>

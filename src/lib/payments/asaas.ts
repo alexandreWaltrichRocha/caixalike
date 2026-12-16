@@ -37,9 +37,7 @@ export function configureAsaas(config: AsaasConfig) {
 }
 
 function getAsaasBaseUrl(): string {
-  return asaasConfig!.sandbox
-    ? 'https://sandbox.asaas.com/api/v3'
-    : 'https://api.asaas.com/api/v3';
+  return asaasConfig!.sandbox ? 'https://sandbox.asaas.com/api/v3' : 'https://api.asaas.com/api/v3';
 }
 
 async function getAsaasCustomer(
@@ -54,7 +52,7 @@ async function getAsaasCustomer(
     headers: { access_token: asaasConfig!.apiKey },
   });
   const searchData = await searchResponse.json();
-  
+
   if (searchData.data && searchData.data.length > 0) {
     return searchData.data[0].id;
   }
@@ -93,7 +91,9 @@ export async function createAsaasPix(params: AsaasPixRequest): Promise<AsaasPixR
     value: (params.amountCents / 100).toFixed(2),
     description: params.description,
     externalReference: params.orderCode,
-    dueDate: new Date(Date.now() + (params.expiresInMinutes || 30) * 60 * 1000).toISOString().split('T')[0],
+    dueDate: new Date(Date.now() + (params.expiresInMinutes || 30) * 60 * 1000)
+      .toISOString()
+      .split('T')[0],
     ...(params.webhookUrl && {
       notificationUrl: params.webhookUrl,
     }),

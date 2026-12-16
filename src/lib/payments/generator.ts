@@ -3,7 +3,9 @@ import { ORDER_CODE_PREFIX, ORDER_CODE_ALPHABET, ORDER_CODE_LENGTH } from '@/lib
 export function generateOrderCode(): string {
   const bytes = new Uint8Array(ORDER_CODE_LENGTH);
   crypto.getRandomValues(bytes);
-  const code = Array.from(bytes, b => ORDER_CODE_ALPHABET[b % ORDER_CODE_ALPHABET.length]).join('');
+  const code = Array.from(bytes, (b) => ORDER_CODE_ALPHABET[b % ORDER_CODE_ALPHABET.length]).join(
+    ''
+  );
   return `${ORDER_CODE_PREFIX}${code}`;
 }
 
