@@ -6,7 +6,6 @@ import { formatCurrency } from '@/lib/utils/format';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { SERVICE_CATEGORIES } from '@/lib/constants';
-import { ServicesData } from './ServicesData';
 
 interface ServiceRow {
   id: string;

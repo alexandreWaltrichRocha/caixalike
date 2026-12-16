@@ -146,7 +146,7 @@ caixalike-v2/
 
 ### 2. Instalação
 ```bash
-git clone https://github.com/alexandreWaltrichRocha/caixalike.git
+git clone https://github.com/seu-usuario/caixalike-v2.git
 cd caixalike-v2
 npm install
 cp .env.example .env.local

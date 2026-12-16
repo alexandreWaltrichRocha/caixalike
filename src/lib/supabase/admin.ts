@@ -11,9 +11,9 @@ export const supabaseAdmin = createClient(
 
 // Helper para operações admin comuns
 export async function getAdminUser(email: string) {
-  const { data, error } = await supabaseAdmin.auth.admin.getUserByEmail(email);
+  const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
   if (error) throw error;
-  return data.user;
+  return data.users.find((u) => u.email?.toLowerCase() === email.toLowerCase()) ?? null;
 }
 
 export async function createAdminUser(email: string, password: string) {

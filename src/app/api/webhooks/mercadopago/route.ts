@@ -1,11 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
-import mercadopago from 'mercadopago';
-import { validateMercadoPagoSignature } from '@/lib/payments/mercadopago';
-
-if (process.env.MERCADO_PAGO_ACCESS_TOKEN) {
-  mercadopago.configure({ access_token: process.env.MERCADO_PAGO_ACCESS_TOKEN });
-}
+import { getMercadoPagoPayment, validateMercadoPagoSignature } from '@/lib/payments/mercadopago';
 
 export async function POST(request: NextRequest) {
   try {
@@ -16,12 +11,16 @@ export async function POST(request: NextRequest) {
     const signature = request.headers.get('x-signature');
     const requestId = request.headers.get('x-request-id');
     
-    if (process.env.MERCADO_PAGO_WEBHOOK_SECRET && signature) {
-      const isValid = validateMercadoPagoSignature(
-        payload,
-        signature,
-        process.env.MERCADO_PAGO_WEBHOOK_SECRET
-      );
+    const secret = process.env.MERCADO_PAGO_WEBHOOK_SECRET;
+    if (secret) {
+      const isValid =
+        !!signature &&
+        validateMercadoPagoSignature({
+          signatureHeader: signature,
+          requestId,
+          dataId: body.data?.id ?? new URL(request.url).searchParams.get('data.id') ?? undefined,
+          secret,
+        });
       if (!isValid) {
         console.warn('[Webhook MP] Assinatura inválida');
         return NextResponse.json({ error: 'Assinatura inválida' }, { status: 401 });
@@ -39,8 +38,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Buscar detalhes do pagamento
-    const payment = await mercadopago.payment.get({ id: paymentId });
-    const mpPayment = payment.body;
+    const mpPayment = await getMercadoPagoPayment(paymentId);
     
     const orderCode = mpPayment.external_reference;
     const status = mpPayment.status;

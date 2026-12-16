@@ -41,7 +41,7 @@ export default function ServicosAdminPage() {
     name: '',
     description: '',
     category: 'manutencao',
-    price_cents: 0,
+    price_cents: '0',
     is_active: true,
     sort_order: 0,
   };
@@ -90,7 +90,7 @@ export default function ServicosAdminPage() {
       name: service.name,
       description: service.description || '',
       category: service.category,
-      price_cents: service.price_cents,
+      price_cents: String(service.price_cents),
       is_active: service.is_active,
       sort_order: service.sort_order,
     });

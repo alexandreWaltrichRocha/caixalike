@@ -1,41 +1,96 @@
-import { createClient } from '@/lib/supabase/server';
+'use client';
+
+import { Suspense, useEffect, useState } from 'react';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import { createClient } from '@/lib/supabase/client';
 import { formatCurrency, formatRelativeTime } from '@/lib/utils/format';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Card, CardContent } from '@/components/ui/Card';
 import { StatusBadge } from '@/components/order/OrderCode';
 import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
-import { Select } from '@/components/ui/Input';
+import { Input, Select } from '@/components/ui/Input';
 import Link from 'next/link';
 
-export default async function PedidosPage({
-  searchParams,
-}: {
-  searchParams: { status?: string; page?: string; q?: string };
-}) {
-  const supabase = await createClient();
-  const page = parseInt(searchParams.page || '1');
-  const perPage = 20;
-  const status = searchParams.status;
-  const q = searchParams.q;
+type OrderRow = {
+  id: string;
+  code: string;
+  customer_name: string | null;
+  customer_whatsapp: string | null;
+  customer_email: string | null;
+  amount_cents: number;
+  payment_method: 'pix' | 'rlusd';
+  status: 'pending' | 'paid' | 'confirmed' | 'cancelled' | 'refunded' | 'expired';
+  metadata: { item_name?: string } | null;
+  created_at: string;
+};
 
-  let query = supabase
-    .from('orders')
-    .select('*', { count: 'exact' })
-    .order('created_at', { ascending: false })
-    .range((page - 1) * perPage, page * perPage - 1);
+const perPage = 20;
 
-  if (status && status !== 'all') {
-    query = query.eq('status', status);
+function PedidosContent() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const sp = useSearchParams();
+
+  const page = parseInt(sp.get('page') || '1');
+  const status = sp.get('status') || undefined;
+  const q = sp.get('q') || undefined;
+
+  const [orders, setOrders] = useState<OrderRow[] | null>(null);
+  const [count, setCount] = useState(0);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [search, setSearch] = useState(q || '');
+
+  const pushParams = (changes: Record<string, string | null>) => {
+    const params = new URLSearchParams(sp.toString());
+    Object.entries(changes).forEach(([k, v]) => (v ? params.set(k, v) : params.delete(k)));
+    router.push(`${pathname}?${params.toString()}`);
+  };
+
+  // Busca com debounce
+  useEffect(() => {
+    if ((q || '') === search) return;
+    const t = setTimeout(() => pushParams({ q: search || null, page: null }), 400);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      const supabase = createClient();
+      let query = supabase
+        .from('orders')
+        .select('*', { count: 'exact' })
+        .order('created_at', { ascending: false })
+        .range((page - 1) * perPage, page * perPage - 1);
+
+      if (status && status !== 'all') query = query.eq('status', status);
+      if (q) {
+        const safe = q.replace(/[%,()]/g, ' ');
+        query = query.or(`code.ilike.%${safe}%,customer_name.ilike.%${safe}%,customer_whatsapp.ilike.%${safe}%`);
+      }
+
+      const { data, count, error } = await query;
+      if (cancelled) return;
+      if (error) {
+        setLoadError(error.message);
+        setOrders([]);
+        return;
+      }
+      setLoadError(null);
+      setOrders((data as OrderRow[]) || []);
+      setCount(count || 0);
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [page, status, q]);
+
+  const totalPages = Math.ceil(count / perPage);
+  if (orders === null) {
+    return <div className="py-12 text-center text-muted">Carregando pedidos...</div>;
   }
-  if (q) {
-    query = query.or(`code.ilike.%${q}%,customer_name.ilike.%${q}%,customer_whatsapp.ilike.%${q}%`);
-  }
 
-  const { data: orders, count, error } = await query;
-
-  if (error) throw error;
-
-  const totalPages = Math.ceil((count || 0) / perPage);
   const statusOptions = [
     { value: 'all', label: 'Todos' },
     { value: 'pending', label: 'Aguardando' },
@@ -56,32 +111,28 @@ export default async function PedidosPage({
         <div className="flex flex-wrap gap-3">
           <Input
             placeholder="Buscar por código, nome, WhatsApp..."
-            value={q || ''}
-            onChange={(e) => {
-              const params = new URLSearchParams(searchParams as any);
-              params.set('q', e.target.value);
-              params.delete('page');
-              window.location.search = params.toString();
-            }}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
             className="max-w-xs"
           />
           <Select
             value={status || 'all'}
             options={statusOptions}
-            onChange={(e) => {
-              const params = new URLSearchParams(searchParams as any);
-              params.set('status', e.target.value);
-              params.delete('page');
-              window.location.search = params.toString();
-            }}
+            onChange={(e) => pushParams({ status: e.target.value === 'all' ? null : e.target.value, page: null })}
             className="w-48"
           />
         </div>
       </div>
 
+      {loadError && (
+        <div className="rounded-card border border-red/30 bg-red/10 p-4 text-sm text-red" role="alert">
+          Erro ao carregar pedidos: {loadError}
+        </div>
+      )}
+
       <Card variant="elevated">
         <CardContent className="pt-6">
-          {orders?.length === 0 ? (
+          {orders.length === 0 ? (
             <div className="text-center py-12 text-muted">
               Nenhum pedido encontrado
             </div>
@@ -102,7 +153,7 @@ export default async function PedidosPage({
                     </tr>
                   </thead>
                   <tbody>
-                    {orders?.map(order => (
+                    {orders.map(order => (
                       <tr key={order.id} className="border-b border-border/50 hover:bg-s2/50">
                         <td className="py-3 pr-4 font-mono text-sm">
                           <Link href={`/pedido/${order.code}`} target="_blank" className="text-blue hover:underline">
@@ -162,11 +213,7 @@ export default async function PedidosPage({
                     variant="secondary"
                     size="sm"
                     disabled={page === 1}
-                    onClick={() => {
-                      const params = new URLSearchParams(searchParams as any);
-                      params.set('page', String(page - 1));
-                      window.location.search = params.toString();
-                    }}
+                    onClick={() => pushParams({ page: String(page - 1) })}
                   >
                     Anterior
                   </Button>
@@ -177,11 +224,7 @@ export default async function PedidosPage({
                     variant="secondary"
                     size="sm"
                     disabled={page >= totalPages}
-                    onClick={() => {
-                      const params = new URLSearchParams(searchParams as any);
-                      params.set('page', String(page + 1));
-                      window.location.search = params.toString();
-                    }}
+                    onClick={() => pushParams({ page: String(page + 1) })}
                   >
                     Próxima
                   </Button>
@@ -192,6 +235,14 @@ export default async function PedidosPage({
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+export default function PedidosPage() {
+  return (
+    <Suspense fallback={<div className="py-12 text-center text-muted">Carregando pedidos...</div>}>
+      <PedidosContent />
+    </Suspense>
   );
 }
 

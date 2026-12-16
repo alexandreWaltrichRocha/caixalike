@@ -4,20 +4,20 @@ import { formatCurrency, formatPhone, cleanPhone, formatRelativeTime } from './f
 describe('Format Utils', () => {
   describe('formatCurrency', () => {
     it('should format cents to BRL correctly', () => {
-      expect(formatCurrency(29900)).toBe('R$ 299,00');
-      expect(formatCurrency(49900)).toBe('R$ 499,00');
-      expect(formatCurrency(1000)).toBe('R$ 10,00');
-      expect(formatCurrency(0)).toBe('R$ 0,00');
+      expect(formatCurrency(29900).replace(/\u00a0/g, ' ')).toBe('R$ 299,00');
+      expect(formatCurrency(49900).replace(/\u00a0/g, ' ')).toBe('R$ 499,00');
+      expect(formatCurrency(1000).replace(/\u00a0/g, ' ')).toBe('R$ 10,00');
+      expect(formatCurrency(0).replace(/\u00a0/g, ' ')).toBe('R$ 0,00');
     });
 
     it('should handle different locales', () => {
-      expect(formatCurrency(29900, 'BRL', 'en-US')).toBe('R$ 299.00');
+      expect(formatCurrency(29900, 'BRL', 'en-US')).toBe('R$299.00');
     });
   });
 
   describe('formatPhone', () => {
     it('should format 11-digit Brazilian phone', () => {
-      expect(formatPhone('5547984459259')).toBe('(55) 47984-4592'); // DDI + DDD + number
+      expect(formatPhone('5547984459259')).toBe('+55 (47) 98445-9259'); // DDI + DDD + number
       expect(formatPhone('47984459259')).toBe('(47) 98445-9259');
     });
 

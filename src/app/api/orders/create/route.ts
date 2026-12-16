@@ -95,7 +95,7 @@ export async function POST(request: NextRequest) {
               description: itemName,
               payerEmail: customer_email,
               payerPhone: customer_whatsapp,
-              payerCpfCnpj: metadata?.cpf_cnpj,
+              payerCpfCnpj: (metadata as any)?.cpf_cnpj,
               payerName: customer_name,
               webhookUrl,
             });
@@ -107,7 +107,7 @@ export async function POST(request: NextRequest) {
               description: itemName,
               payerEmail: customer_email || 'cliente@caixalike.com.br',
               payerPhone: customer_whatsapp || '5547984459259',
-              payerCpfCnpj: metadata?.cpf_cnpj || '00000000000',
+              payerCpfCnpj: (metadata as any)?.cpf_cnpj || '00000000000',
               payerName: customer_name || 'Cliente CaixaLike',
               webhookUrl,
             });

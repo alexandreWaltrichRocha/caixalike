@@ -37,6 +37,10 @@ export function formatRelativeTime(date: string | Date): string {
 
 export function formatPhone(phone: string): string {
   const cleaned = phone.replace(/\D/g, '');
+  // Com DDI do Brasil (55): +55 (DD) 9XXXX-XXXX
+  if ((cleaned.length === 12 || cleaned.length === 13) && cleaned.startsWith('55')) {
+    return `+55 ${formatPhone(cleaned.slice(2))}`;
+  }
   if (cleaned.length === 11) {
     return `(${cleaned.slice(0, 2)}) ${cleaned.slice(2, 7)}-${cleaned.slice(7)}`;
   }

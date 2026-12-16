@@ -136,12 +136,12 @@ export function jsonLdOfferCatalog(type: 'creation' | 'services' | 'monthly') {
         };
       } else {
         offerObj.price = offer.price;
-        if (offer.unitCode) {
+        if ('unitCode' in offer && offer.unitCode) {
           offerObj.priceSpecification = {
             '@type': 'UnitPriceSpecification',
             price: offer.price,
             priceCurrency: 'BRL',
-            unitCode: offer.unitCode,
+            unitCode: (offer as { unitCode: string }).unitCode,
           };
         }
       }

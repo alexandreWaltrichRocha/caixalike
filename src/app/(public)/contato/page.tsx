@@ -8,26 +8,6 @@ import { buildContactWhatsAppMessage, buildWhatsAppUrl } from '@/lib/utils/whats
 import { toast, showSuccess, showError } from '@/components/ui/Toast';
 import { Button } from '@/components/ui/Button';
 import { Input, Textarea, Select } from '@/components/ui/Input';
-import { jsonLdOrganization, jsonLdWebsite, jsonLdBreadcrumb, jsonLdContactPage } from '@/lib/seo/jsonLd';
-import { Metadata } from 'next';
-
-export const metadata: Metadata = {
-  title: 'Contato — CaixaLike',
-  description: 'Entre em contato com a CaixaLike. Solicite orçamentos para criação de sites, manutenção e serviços digitais em Joinville.',
-  openGraph: {
-    title: 'Contato — CaixaLike',
-    description: 'Entre em contato com a CaixaLike. Solicite orçamentos para criação de sites, manutenção e serviços digitais em Joinville.',
-    images: ['/img/og-image.png'],
-  },
-  other: {
-    'script:ld+json': JSON.stringify([
-      jsonLdOrganization(),
-      jsonLdWebsite(),
-      jsonLdBreadcrumb([{ name: 'Início', url: '/' }, { name: 'Contato', url: '/contato/' }]),
-      jsonLdContactPage(),
-    ]),
-  },
-};
 
 const assuntoOptions = [
   { value: '', label: 'Selecione' },

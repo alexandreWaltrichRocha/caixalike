@@ -35,7 +35,7 @@ export function Modal({
     full: 'max-w-4xl',
   };
 
-  const handleKeyDown = (e: KeyboardEvent) => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'Escape') onClose();
   };
 

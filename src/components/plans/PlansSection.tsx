@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Card, CardContent, CardFooter } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { formatCurrency } from '@/lib/utils/format';
@@ -13,8 +13,6 @@ interface PlansSectionProps {
 
 export function PlansSection({ type }: PlansSectionProps) {
   const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
-  const [plans, setPlans] = useState<PlansData[]>([]);
-  const [loading, setLoading] = useState(true);
 
   // Dados estáticos como fallback (até o Supabase estar configurado)
   const staticPlans: PlansData[] = type === 'creation' 
@@ -31,10 +29,12 @@ export function PlansSection({ type }: PlansSectionProps) {
         { id: 'ecommerce-mensal', slug: 'ecommerce-mensal', name: 'Plano E-commerce Mensal', description: '', type: 'monthly_vip', price_cents: 9900, price_max_cents: null, features: ['Tudo do Empresarial', 'Backup em tempo real', 'Otimização de conversão', 'Gestão de produtos (até 20)', 'Pixel Meta + Analytics', 'Suporte prioritário'], is_active: true, sort_order: 4, created_at: '', updated_at: '' },
       ];
 
-  // Tentar buscar do Supabase (com fallback)
-  // TODO: Descomentar quando Supabase estiver configurado
-  /*
+  const [plans, setPlans] = useState<PlansData[]>(staticPlans);
+  const [loading] = useState(false);
+
+  // Busca os planos no Supabase; se falhar ou vier vazio, mantém os estáticos
   useEffect(() => {
+    let cancelled = false;
     async function fetchPlans() {
       try {
         const supabase = createClient();
@@ -46,20 +46,17 @@ export function PlansSection({ type }: PlansSectionProps) {
           .order('sort_order', { ascending: true });
 
         if (error) throw error;
-        setPlans(data || staticPlans);
+        if (!cancelled && data && data.length > 0) setPlans(data as PlansData[]);
       } catch {
-        setPlans(staticPlans);
-      } finally {
-        setLoading(false);
+        // mantém staticPlans
       }
     }
     fetchPlans();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [type]);
-  */
-
-  // Usar dados estáticos por enquanto
-  setPlans(staticPlans);
-  setLoading(false);
 
   const handleSelect = (plan: PlansData) => {
     setSelectedPlan(plan.id);
@@ -103,6 +100,17 @@ export function PlansSection({ type }: PlansSectionProps) {
   );
 }
 
+const PLAN_ICONS: Record<string, string> = {
+  comercial: '🏪',
+  corporativo: '🏢',
+  empresarial: '🏭',
+  ecommerce: '🛒',
+  basico: '📦',
+  profissional: '🚀',
+  'empresarial-mensal': '🏢',
+  'ecommerce-mensal': '🛒',
+};
+
 function PlanCard({ plan, selected, onSelect, type }: PlanCardProps & { type: 'creation' | 'monthly' }) {
   const isFeatured = type === 'creation' ? plan.slug === 'corporativo' : plan.slug === 'profissional';
   const priceLabel = type === 'creation' ? 'valor inicial' : '/mês';
@@ -122,16 +130,7 @@ function PlanCard({ plan, selected, onSelect, type }: PlanCardProps & { type: 'c
         <span className="plan-top-badge">⭐ {type === 'creation' ? 'Mais contratado' : 'Mais escolhido'}</span>
       )}
       <div className="plan-icon" aria-hidden="true">
-        {type === 'creation' 
-          ? plan.slug === 'comercial' && '🏪'
-          : plan.slug === 'corporativo' && '🏢'
-          : plan.slug === 'empresarial' && '🏭'
-          : plan.slug === 'ecommerce' && '🛒'
-          : plan.slug === 'basico' && '📦'
-          : plan.slug === 'profissional' && '🚀'
-          : plan.slug === 'empresarial-mensal' && '🏢'
-          : plan.slug === 'ecommerce-mensal' && '🛒'
-        }
+        {PLAN_ICONS[plan.slug] ?? '📦'}
       </div>
       <div className="plan-name">{plan.name}</div>
       <div className="plan-range">
@@ -141,7 +140,10 @@ function PlanCard({ plan, selected, onSelect, type }: PlanCardProps & { type: 'c
             <small>· até {formatCurrency(plan.price_max_cents)} conforme o escopo</small>
           </>
         ) : (
-          formatCurrency(plan.price_cents) + (type === 'monthly' ? '<small>/mês</small>' : '')
+          <>
+            {formatCurrency(plan.price_cents)}
+            {type === 'monthly' && <small>/mês</small>}
+          </>
         )}
       </div>
       <ul className="plan-feats" role="list">

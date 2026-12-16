@@ -98,7 +98,16 @@ export default function PedidoPage({ params }: PedidoPageProps) {
 
       {!isPaid && (
         <PaymentBlock 
-          initialOrder={order}
+          initialOrder={{
+            id: order.id,
+            name: itemName,
+            price_cents: order.amount_cents,
+            type: order.type,
+            payment_method: order.payment_method,
+            pix_payload: order.pix_payload || undefined,
+            pix_qr_code: order.pix_qr_code || undefined,
+            pix_tx_id: order.pix_tx_id || undefined,
+          }}
           onPaid={() => setOrder(prev => prev ? {...prev, status: 'paid'} : null)}
         />
       )}
