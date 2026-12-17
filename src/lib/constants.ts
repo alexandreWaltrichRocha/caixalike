@@ -1,7 +1,9 @@
+import { getSiteUrl } from '@/lib/site-url';
+
 export const APP_CONFIG = {
   name: 'CaixaLike',
   tagline: 'Portal de Pagamentos',
-  url: process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
+  url: getSiteUrl(),
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '5547984459259',
   rlusdAddress: process.env.NEXT_PUBLIC_RLUSD_ADDRESS || 'rH5yzozYmmHZdAfHJQwAZyUAJt1uek6gYQ',
   contactEmail: process.env.CONTACT_EMAIL || 'suporte@caixalike.com.br',
