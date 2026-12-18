@@ -1,25 +1,47 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 
+/**
+ * Confirmação manual pelo admin.
+ * - pedido "paid" (detectado automaticamente) -> "confirmed"
+ * - pedido "pending" (ex.: PIX estático conferido no extrato do banco) -> "confirmed",
+ *   registrando também o momento do pagamento
+ */
 export async function POST(request: NextRequest) {
   try {
     const { code } = await request.json();
 
-    if (!code) {
+    if (!code || typeof code !== 'string') {
       return NextResponse.json({ error: 'Código do pedido obrigatório' }, { status: 400 });
     }
+
+    const { data: current } = await supabaseAdmin
+      .from('orders')
+      .select('status, paid_at')
+      .eq('code', code)
+      .maybeSingle();
+
+    if (!current || !['pending', 'paid'].includes(current.status)) {
+      return NextResponse.json(
+        { error: 'Pedido não encontrado ou não pode ser confirmado' },
+        { status: 404 }
+      );
+    }
+
+    const now = new Date().toISOString();
 
     const { data: order, error } = await supabaseAdmin
       .from('orders')
       .update({
         status: 'confirmed',
-        confirmed_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
+        confirmed_at: now,
+        paid_at: current.paid_at ?? now,
+        updated_at: now,
       })
       .eq('code', code)
-      .eq('status', 'paid')
+      .in('status', ['pending', 'paid'])
       .select()
-      .single();
+      .maybeSingle();
 
     if (error || !order) {
       return NextResponse.json(

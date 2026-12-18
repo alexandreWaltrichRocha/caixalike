@@ -1,59 +1,127 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import QRCode from 'qrcode';
+
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { useRlusdWatch } from '@/hooks/useRlusdWatch';
 import { formatCurrency } from '@/lib/utils/format';
-import QRCode from 'qrcode';
-import { useEffect, useRef, useState } from 'react';
 
 interface CryptoModuleProps {
   orderCode: string;
   amount: number;
   itemName: string;
   rlusdAddress: string;
+  expectedAmount: number;
+  /** Destination Tag do pedido (identifica o pagamento na XRPL) */
+  destinationTag?: number | null;
+  /** Já foi pago (ex.: tela do pedido reaberta) */
+  alreadyPaid?: boolean;
+  onPaid?: () => void;
 }
 
-export function CryptoModule({ orderCode, amount, itemName, rlusdAddress }: CryptoModuleProps) {
-  const [copied, setCopied] = useState(false);
-  const [copiedMemo, setCopiedMemo] = useState(false);
-  const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string>('');
-  const inputRef = useRef<HTMLInputElement>(null);
-  const formattedAmount = formatCurrency(amount);
+export function CryptoModule({
+  orderCode,
+  amount,
+  itemName,
+  rlusdAddress,
+  expectedAmount,
+  destinationTag = null,
+  alreadyPaid = false,
+  onPaid,
+}: CryptoModuleProps) {
+  const [copied, setCopied] = useState<'address' | 'tag' | 'memo' | null>(null);
+  const [qrCodeDataUrl, setQrCodeDataUrl] = useState('');
 
-  // QR apenas com o endereço da carteira: é o formato aceito por qualquer carteira XRPL
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const validAmount = Number.isFinite(expectedAmount) && expectedAmount > 0;
+
+  const watch = useRlusdWatch(orderCode, validAmount && !alreadyPaid, onPaid);
+  const paid = alreadyPaid || watch.paid;
+
   useEffect(() => {
+    if (!rlusdAddress || !validAmount) {
+      setQrCodeDataUrl('');
+      return;
+    }
+
     let cancelled = false;
+
     QRCode.toDataURL(rlusdAddress, {
       width: 140,
       margin: 2,
       color: { dark: '#000000', light: '#ffffff' },
       errorCorrectionLevel: 'M',
     })
-      .then((url) => !cancelled && setQrCodeDataUrl(url))
-      .catch((error) => console.error('Erro ao gerar QR RLUSD:', error));
+      .then((url) => {
+        if (!cancelled) setQrCodeDataUrl(url);
+      })
+      .catch((error) => {
+        console.error('Erro ao gerar QR RLUSD:', error);
+      });
+
     return () => {
       cancelled = true;
     };
-  }, [rlusdAddress]);
+  }, [rlusdAddress, validAmount]);
 
-  const copy = async (text: string, onDone: (v: boolean) => void) => {
-    let ok = false;
+  const copy = async (text: string, which: 'address' | 'tag' | 'memo') => {
+    let success = false;
+
     try {
       await navigator.clipboard.writeText(text);
-      ok = true;
+      success = true;
     } catch {
       try {
-        inputRef.current?.select();
-        ok = document.execCommand('copy');
+        if (inputRef.current) {
+          inputRef.current.focus();
+          inputRef.current.select();
+        }
+        success = document.execCommand('copy');
       } catch {
-        ok = false;
+        success = false;
       }
     }
-    if (ok) {
-      onDone(true);
-      setTimeout(() => onDone(false), 3000);
+
+    if (success) {
+      setCopied(which);
+      setTimeout(() => setCopied(null), 3000);
     }
   };
+
+  if (!validAmount || !rlusdAddress) {
+    return (
+      <Card variant="default" padding="lg">
+        <p role="alert" style={{ color: '#ff6060' }}>
+          Não foi possível obter os dados do pagamento RLUSD. Tente novamente.
+        </p>
+      </Card>
+    );
+  }
+
+  if (paid) {
+    return (
+      <Card variant="default" padding="lg" className="crypto-module">
+        <div role="status" className="text-center">
+          <p className="mb-2 text-4xl">✅</p>
+          <h3 className="mb-2 text-lg font-bold">Pagamento RLUSD recebido!</h3>
+          <p className="mb-4 text-sm text-muted">
+            Conferimos a transação na blockchain. Seu pedido <strong>{orderCode}</strong> foi
+            registrado como pago e entraremos em contato pelo WhatsApp.
+          </p>
+          <Link href={`/pedido/${orderCode}`} className="btn-ghost btn-sm">
+            Ver meu pedido
+          </Link>
+        </div>
+      </Card>
+    );
+  }
+
+  const copyLabel = (which: 'address' | 'tag' | 'memo') =>
+    copied === which ? '✓ Copiado' : 'Copiar';
 
   return (
     <Card variant="default" padding="lg" className="crypto-module">
@@ -61,19 +129,31 @@ export function CryptoModule({ orderCode, amount, itemName, rlusdAddress }: Cryp
         🪙 Criptomoeda RLUSD · XRPL
         <span className="badge badge-crypto">Crypto</span>
       </h3>
-      <p style={{ fontSize: '12px', color: 'var(--muted)', marginBottom: '14px' }}>
+
+      <p className="mb-4 text-sm" style={{ color: 'var(--muted)' }}>
         Pagamento via RLUSD na rede XRP Ledger.
       </p>
 
       <Card variant="bordered" padding="md" className="crypto-card-full">
-        <h4>RLUSD (XRPL)</h4>
+        <h4 className="mb-3 font-bold">{itemName}</h4>
+
+        <p className="text-sm text-muted">Valor do pedido:</p>
+        <p className="mb-4 font-bold">{formatCurrency(amount)}</p>
+
+        {/* QUANTIDADE EXATA */}
+        <div className="mb-5 rounded-lg border border-blue/30 bg-blue/10 p-4">
+          <p className="mb-2 text-sm text-muted">Quantidade exata para pagamento:</p>
+          <p className="text-2xl font-bold text-green">{expectedAmount.toFixed(2)} RLUSD</p>
+        </div>
+
         <div
           className="crypto-net-tag"
           style={{ fontSize: '11px', color: 'var(--muted)', marginBottom: '12px' }}
         >
-          Ripple USD — XRP Ledger
+          Ripple USD | XRP Ledger
         </div>
 
+        {/* QR CODE DA CARTEIRA */}
         {qrCodeDataUrl && (
           <div
             className="crypto-qr-box"
@@ -90,7 +170,7 @@ export function CryptoModule({ orderCode, amount, itemName, rlusdAddress }: Cryp
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={qrCodeDataUrl}
-              alt="QR Code da carteira RLUSD"
+              alt="QR Code do endereço XRPL"
               width={140}
               height={140}
               style={{ objectFit: 'contain' }}
@@ -98,19 +178,8 @@ export function CryptoModule({ orderCode, amount, itemName, rlusdAddress }: Cryp
           </div>
         )}
 
-        <div
-          className="addr-label"
-          style={{
-            fontSize: '10px',
-            color: 'var(--muted)',
-            fontWeight: 700,
-            textTransform: 'uppercase',
-            letterSpacing: '0.08em',
-            marginBottom: '5px',
-          }}
-        >
-          Endereço da carteira
-        </div>
+        <p className="mb-2 text-xs font-bold uppercase text-muted">Endereço da carteira</p>
+
         <div className="addr-row" style={{ display: 'flex', gap: '6px' }}>
           <input
             ref={inputRef}
@@ -118,14 +187,14 @@ export function CryptoModule({ orderCode, amount, itemName, rlusdAddress }: Cryp
             id="endereco-rlusd"
             readOnly
             value={rlusdAddress}
-            onFocus={(e) => e.currentTarget.select()}
+            onFocus={(event) => event.currentTarget.select()}
             className="addr-input"
             style={{
               flex: 1,
               background: '#0A0A0A',
               border: '1px solid rgba(255,255,255,0.08)',
               borderRadius: '6px',
-              color: 'rgba(255,255,255,0.9)',
+              color: '#ffffff',
               fontSize: '14px',
               fontWeight: 700,
               padding: '12px 14px',
@@ -134,30 +203,57 @@ export function CryptoModule({ orderCode, amount, itemName, rlusdAddress }: Cryp
             }}
             aria-label="Endereço da carteira RLUSD"
           />
+
           <Button
-            variant={copied ? 'success' : 'primary'}
+            variant={copied === 'address' ? 'success' : 'primary'}
             size="md"
-            onClick={() => copy(rlusdAddress, setCopied)}
-            className="btn-addr"
-            style={{ whiteSpace: 'nowrap', flexShrink: 0 }}
+            onClick={() => copy(rlusdAddress, 'address')}
           >
-            {copied ? '✓ Copiado' : 'Copiar'}
+            {copyLabel('address')}
           </Button>
         </div>
 
-        <div
-          className="addr-label"
-          style={{
-            fontSize: '10px',
-            color: 'var(--muted)',
-            fontWeight: 700,
-            textTransform: 'uppercase',
-            letterSpacing: '0.08em',
-            margin: '14px 0 5px',
-          }}
-        >
-          Memo (código do pedido)
-        </div>
+        {/* DESTINATION TAG (principal) */}
+        {destinationTag !== null && (
+          <>
+            <p className="mb-2 mt-5 text-xs font-bold uppercase text-muted">
+              Destination Tag (obrigatório)
+            </p>
+
+            <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+              <code
+                data-testid="rlusd-dest-tag"
+                style={{
+                  flex: 1,
+                  background: '#0A0A0A',
+                  border: '1px solid rgba(255,176,32,0.45)',
+                  borderRadius: '6px',
+                  padding: '10px 14px',
+                  fontFamily: 'monospace',
+                  fontWeight: 700,
+                  fontSize: '16px',
+                  overflowWrap: 'anywhere',
+                }}
+              >
+                {destinationTag}
+              </code>
+
+              <Button
+                variant={copied === 'tag' ? 'success' : 'primary'}
+                size="md"
+                onClick={() => copy(String(destinationTag), 'tag')}
+              >
+                {copyLabel('tag')}
+              </Button>
+            </div>
+          </>
+        )}
+
+        {/* MEMO (alternativa) */}
+        <p className="mb-2 mt-5 text-xs font-bold uppercase text-muted">
+          Memo do pedido{destinationTag !== null ? ' (opcional)' : ''}
+        </p>
+
         <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
           <code
             style={{
@@ -168,44 +264,101 @@ export function CryptoModule({ orderCode, amount, itemName, rlusdAddress }: Cryp
               padding: '10px 14px',
               fontFamily: 'monospace',
               fontWeight: 700,
-              letterSpacing: '0.1em',
+              overflowWrap: 'anywhere',
             }}
           >
             {orderCode}
           </code>
+
           <Button
-            variant={copiedMemo ? 'success' : 'secondary'}
+            variant={copied === 'memo' ? 'success' : 'secondary'}
             size="md"
-            onClick={() => copy(orderCode, setCopiedMemo)}
-            style={{ flexShrink: 0 }}
+            onClick={() => copy(orderCode, 'memo')}
           >
-            {copiedMemo ? '✓ Copiado' : 'Copiar'}
+            {copyLabel('memo')}
           </Button>
         </div>
 
+        {/* INSTRUÇÕES */}
         <div
           className="risk-note"
           style={{
-            marginTop: '12px',
-            fontSize: '11px',
-            color: '#ff6060',
-            background: 'rgba(255,60,60,.07)',
-            border: '1px solid rgba(255,60,60,.15)',
+            marginTop: '16px',
+            fontSize: '12px',
+            color: '#ffb020',
+            background: 'rgba(255,176,32,.07)',
+            border: '1px solid rgba(255,176,32,.25)',
             borderRadius: '6px',
-            padding: '7px 10px',
-            lineHeight: 1.4,
+            padding: '12px',
+            lineHeight: 1.6,
           }}
         >
-          ⚠️ Envie apenas <strong>RLUSD</strong> pela rede <strong>XRPL</strong>. Outras
-          redes/ativos não serão creditados.
-          <br />
-          Cole o código do pedido no campo <strong>Memo</strong> da transação e, depois de enviar,
-          mande o código e o <em>hash</em> da transação pelo WhatsApp.
+          <strong>Instruções de pagamento</strong>
+
+          <ol className="mt-2 list-decimal pl-5">
+            <li>Selecione RLUSD na rede XRP Ledger (XRPL).</li>
+            <li>
+              Envie exatamente <strong>{expectedAmount.toFixed(2)} RLUSD</strong>.
+            </li>
+            {destinationTag !== null ? (
+              <li>
+                Preencha o campo <strong>Destination Tag</strong> com{' '}
+                <strong>{destinationTag}</strong>. Sem ele não conseguimos identificar seu pedido.
+              </li>
+            ) : (
+              <li>Informe o código do pedido no campo Memo.</li>
+            )}
+            <li>Depois de enviar, aguarde: detectamos o pagamento automaticamente.</li>
+          </ol>
         </div>
 
-        <p style={{ marginTop: '12px', fontSize: '12px', color: 'var(--muted)' }}>
-          Valor do pedido: <strong>{formattedAmount}</strong> — envie o equivalente em RLUSD (1
-          RLUSD ≈ 1 USD, pela cotação do dia).
+        <p className="mt-4 text-xs text-muted">
+          O QR Code contém somente o endereço da carteira. Confira a rede, a quantidade e o
+          Destination Tag antes de confirmar a transferência.
+        </p>
+
+        {/* ACOMPANHAMENTO */}
+        <div
+          role="status"
+          aria-live="polite"
+          className="mt-4 rounded-lg border border-blue/30 bg-blue/10 p-4"
+        >
+          <p className="mb-1 font-bold">⏳ Aguardando pagamento</p>
+
+          <p className="text-sm text-muted">
+            Consultamos a blockchain a cada poucos segundos. Esta tela atualiza sozinha quando a
+            transação for confirmada (normalmente em menos de 1 minuto após o envio).
+          </p>
+
+          {watch.underpaid && (
+            <p className="mt-2 text-sm" style={{ color: '#ffb020' }}>
+              Recebemos {watch.underpaid.received.toFixed(2)} RLUSD, mas o pedido pede{' '}
+              {watch.underpaid.expected.toFixed(2)} RLUSD. Envie a diferença com o mesmo Destination
+              Tag ou fale conosco pelo WhatsApp.
+            </p>
+          )}
+
+          {watch.error && (
+            <p className="mt-2 text-sm" style={{ color: '#ff6060' }}>
+              {watch.error}
+            </p>
+          )}
+
+          <Button
+            className="mt-3"
+            size="sm"
+            variant="secondary"
+            onClick={() => void watch.checkNow()}
+            disabled={watch.checking}
+            loading={watch.checking}
+          >
+            Já paguei, verificar agora
+          </Button>
+        </div>
+
+        <p className="mt-3 text-xs text-muted">
+          Demorou? Envie o código do pedido e o hash da transação pelo WhatsApp para conferência
+          manual.
         </p>
       </Card>
     </Card>

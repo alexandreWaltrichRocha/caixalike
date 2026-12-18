@@ -60,6 +60,8 @@ export interface Database {
           pix_payload: string | null;
           rlusd_tx_hash: string | null;
           rlusd_address: string | null;
+          rlusd_dest_tag: number | null;
+          rlusd_checked_at: string | null;
           metadata: Json;
           confirmed_at: string | null;
           paid_at: string | null;
