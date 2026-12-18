@@ -1,5 +1,4 @@
-import { test, expect } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 /**
  * No CI não existe Supabase, então a criação do pedido (POST /api/orders/create) é simulada.
@@ -112,17 +111,21 @@ test.describe('Payment Flow', () => {
   });
 
   test('should filter services by category', async ({ page }) => {
+    test.setTimeout(60_000);
+
     await page.goto('/servicos/');
     await page.waitForLoadState('networkidle');
 
     // Verificar aba ativa inicial
     await expect(page.locator('.tab.active')).toContainText('Todos');
 
-    // Clicar em categoria Segurança
-    await page.locator('.tab:has-text("Segurança")').click();
+    // Clicar em categoria Segurança (repete até o React estar hidratado)
+    await expect(async () => {
+      await page.locator('.tab:has-text("Segurança")').click();
+      await expect(page.locator('.tab.active')).toContainText('Segurança', { timeout: 2_000 });
+    }).toPass({ timeout: 20_000 });
 
     // Verificar se apenas serviços de segurança estão visíveis
-    await expect(page.locator('.tab.active')).toContainText('Segurança');
     const visibleRows = page.locator('#tabela-servicos tr:visible');
     await expect(visibleRows).toHaveCount(4); // 4 serviços de segurança
   });
@@ -136,10 +139,13 @@ test.describe('Payment Flow', () => {
     // Selecionar primeiro serviço (a tabela é longa: rola até a linha antes de clicar)
     const firstRow = page.locator('#tabela-servicos tr').first();
     await firstRow.scrollIntoViewIfNeeded();
-    await firstRow.click();
 
-    // Verificar seleção
-    await expect(page.locator('#tabela-servicos tr.active')).toHaveCount(1);
+    // Clica na célula (como um usuário) e repete até o React estar hidratado
+    await expect(async () => {
+      await firstRow.locator('td').first().click();
+      await expect(page.locator('#tabela-servicos tr.active')).toHaveCount(1, { timeout: 2_000 });
+    }).toPass({ timeout: 20_000 });
+
     await expect(page.locator('.selected-pill.visible')).toBeVisible();
 
     // Identificar o cliente e registrar o pedido
