@@ -23,6 +23,7 @@ interface Order {
   pix_payload: string | null;
   rlusd_tx_hash: string | null;
   rlusd_address: string | null;
+  rlusd_dest_tag: number | null;
   metadata: any;
   confirmed_at: string | null;
   paid_at: string | null;
@@ -122,6 +123,11 @@ export default function PedidoPage({ params }: PedidoPageProps) {
             pix_payload: order.pix_payload || undefined,
             pix_qr_code: order.pix_qr_code || undefined,
             pix_tx_id: order.pix_tx_id || undefined,
+            status: order.status,
+            rlusd_expected_amount: order.metadata?.rlusd_expected_amount ?? null,
+            rlusd_dest_tag: order.rlusd_dest_tag,
+            usd_brl_rate: order.metadata?.usd_brl_rate ?? null,
+            usd_brl_timestamp: order.metadata?.usd_brl_timestamp ?? null,
           }}
           onPaid={() => setOrder((prev) => (prev ? { ...prev, status: 'paid' } : null))}
         />

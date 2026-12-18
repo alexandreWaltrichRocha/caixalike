@@ -205,13 +205,13 @@ function PedidosContent() {
                             >
                               Ver
                             </Link>
-                            {order.status === 'paid' && (
+                            {(order.status === 'paid' || order.status === 'pending') && (
                               <Button
                                 variant="success"
                                 size="sm"
                                 onClick={() => confirmOrder(order.code)}
                               >
-                                Confirmar
+                                {order.status === 'pending' ? 'Confirmar recebimento' : 'Confirmar'}
                               </Button>
                             )}
                             {order.status === 'pending' && (

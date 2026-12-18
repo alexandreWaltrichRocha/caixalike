@@ -44,5 +44,15 @@
         }
       ]
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/cleanup",
+      "schedule": "0 5 * * *"
+    },
+    {
+      "path": "/api/cron/xrpl-reconcile",
+      "schedule": "30 5 * * *"
+    }
   ]
 }

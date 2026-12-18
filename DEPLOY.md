@@ -243,3 +243,23 @@ vercel rollback [deployment-url] --token=$VERCEL_TOKEN
 ---
 
 _Última atualização: Dezembro 2026_
+
+
+## RLUSD (XRPL): como o pagamento é conferido
+
+1. Cada pedido RLUSD recebe um **Destination Tag** único (coluna `rlusd_dest_tag`) e a quantidade exata de RLUSD.
+2. O cliente envia pela carteira (ex.: Xaman) para `NEXT_PUBLIC_RLUSD_ADDRESS`, preenchendo o Destination Tag.
+3. A tela do pedido chama `POST /api/orders/[code]/rlusd-check` a cada ~10 s. O servidor consulta a XRPL
+   (`account_tx`), valida que é RLUSD do **emissor oficial** (`rMxCKbEDwqr76QuheSUMdEGf4B9xJ8m5De`), `tesSUCCESS`,
+   validado, valor entregue ≥ esperado, e só então marca o pedido como `paid`.
+4. `GET /api/cron/xrpl-reconcile` (diário, `CRON_SECRET`) concilia pagamentos feitos com a página fechada ou após o prazo.
+5. `POST /api/webhooks/xrpl` é opcional: usa só o hash recebido e revalida na blockchain.
+6. O admin continua podendo confirmar manualmente em `/admin/pedidos`.
+
+### Ordem de publicação
+
+1. Rodar `supabase/migrations/003_rlusd_flow.sql` no Supabase (SQL Editor).
+2. Publicar o código na Vercel.
+3. Conferir que `CRON_SECRET` existe como Secret (os crons da Vercel o enviam sozinhos).
+
+> Atenção: apague `supabase/migrations/002_initial_schema.sql` (é cópia idêntica da 001) antes de usar `supabase db push`.
