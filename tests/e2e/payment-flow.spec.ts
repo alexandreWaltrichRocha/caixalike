@@ -1,7 +1,53 @@
 import { test, expect } from '@playwright/test';
+import type { Page } from '@playwright/test';
+
+/**
+ * No CI não existe Supabase, então a criação do pedido (POST /api/orders/create) é simulada.
+ * O teste valida a TELA: seleção -> identificação do cliente -> registro -> PIX.
+ * (A API real é coberta pelos testes unitários e pelo teste manual em produção.)
+ */
+const MOCK_PIX_PAYLOAD =
+  '00020126580014br.gov.bcb.pix0136e2e00000-0000-4000-8000-000000000000520400005303986540529900' +
+  '5802BR5910CAIXALIKE E6009JOINVILLE62140510CLE2ETEST016304ABCD';
+
+async function mockOrderCreation(page: Page) {
+  await page.route('**/api/orders/create', async (route) => {
+    const body = route.request().postDataJSON() ?? {};
+    const isService = Boolean(body.service_id);
+
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        success: true,
+        order: {
+          code: 'CLE2ETEST01',
+          persisted: true,
+          payment_method: body.payment_method ?? 'pix',
+          amount_cents: isService ? 2000 : 29900,
+          item_name: body.metadata?.item_name,
+          pix_mode: 'static',
+          pix_payload: MOCK_PIX_PAYLOAD,
+          pix_qr_code: null,
+        },
+      }),
+    });
+  });
+}
+
+async function registerOrder(page: Page) {
+  await page.locator('#customerName').fill('Teste Playwright');
+  await page.locator('#customerWhatsapp').fill('5547999999999');
+  await page.locator('#customerEmail').fill('teste@example.com');
+
+  const button = page.getByRole('button', { name: 'Registrar pedido e continuar' });
+  await expect(button).toBeEnabled();
+  await button.click();
+}
 
 test.describe('Payment Flow', () => {
   test.beforeEach(async ({ page }) => {
+    await mockOrderCreation(page);
     await page.goto('/');
     await page.waitForLoadState('networkidle');
   });
@@ -11,7 +57,7 @@ test.describe('Payment Flow', () => {
     await expect(page.locator('.plan-card')).toHaveCount(4);
   });
 
-  test('should select a plan and show payment block', async ({ page }) => {
+  test('should select a plan and show the customer form', async ({ page }) => {
     // Clicar no primeiro plano
     await page.locator('.plan-card').first().click();
 
@@ -19,22 +65,28 @@ test.describe('Payment Flow', () => {
     await expect(page.locator('.selected-pill.visible')).toBeVisible();
     await expect(page.locator('.selected-pill')).toContainText('Comercial');
 
-    // Verificar se o bloco de pagamento aparece
+    // O bloco de pagamento pede a identificação antes de gerar o PIX
     await expect(page.locator('.pay-block')).toBeVisible();
-    await expect(page.locator('.pix-module')).toBeVisible();
+    await expect(page.locator('#customerName')).toBeVisible();
+    await expect(page.locator('#customerWhatsapp')).toBeVisible();
+    await expect(page.locator('#customerEmail')).toBeVisible();
+    await expect(page.locator('.pix-module')).toHaveCount(0);
   });
 
-  test('should generate PIX code when plan selected', async ({ page }) => {
+  test('should generate PIX code after registering the order', async ({ page }) => {
     await page.locator('.plan-card').first().click();
+    await registerOrder(page);
 
-    // Aguardar geração do PIX
     await expect(page.locator('#pixResult.visible')).toBeVisible({ timeout: 10000 });
     await expect(page.locator('#pixValueTag')).toContainText('R$ 299,00');
     await expect(page.locator('#pixCodigo')).toHaveValue(/^000201/); // BR Code começa com 000201
   });
 
-  test('should copy PIX code to clipboard', async ({ page }) => {
+  test('should copy PIX code to clipboard', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+
     await page.locator('.plan-card').first().click();
+    await registerOrder(page);
     await expect(page.locator('#pixResult.visible')).toBeVisible({ timeout: 10000 });
 
     // Clicar em copiar
@@ -47,6 +99,7 @@ test.describe('Payment Flow', () => {
 
   test('should open WhatsApp with correct message', async ({ page }) => {
     await page.locator('.plan-card').first().click();
+    await registerOrder(page);
     await expect(page.locator('#pixResult.visible')).toBeVisible({ timeout: 10000 });
 
     // Verificar link do WhatsApp
@@ -75,15 +128,22 @@ test.describe('Payment Flow', () => {
   });
 
   test('should select service and generate payment', async ({ page }) => {
+    test.setTimeout(60_000);
+
     await page.goto('/servicos/');
     await page.waitForLoadState('networkidle');
 
-    // Selecionar primeiro serviço
-    await page.locator('#tabela-servicos tr').first().click();
+    // Selecionar primeiro serviço (a tabela é longa: rola até a linha antes de clicar)
+    const firstRow = page.locator('#tabela-servicos tr').first();
+    await firstRow.scrollIntoViewIfNeeded();
+    await firstRow.click();
 
     // Verificar seleção
     await expect(page.locator('#tabela-servicos tr.active')).toHaveCount(1);
     await expect(page.locator('.selected-pill.visible')).toBeVisible();
+
+    // Identificar o cliente e registrar o pedido
+    await registerOrder(page);
 
     // Verificar PIX gerado
     await expect(page.locator('#pixResult.visible')).toBeVisible({ timeout: 10000 });
