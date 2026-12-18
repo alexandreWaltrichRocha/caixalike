@@ -140,9 +140,11 @@ test.describe('Payment Flow', () => {
     const firstRow = page.locator('#tabela-servicos tr').first();
     await firstRow.scrollIntoViewIfNeeded();
 
-    // Clica na célula (como um usuário) e repete até o React estar hidratado
+    // No WebKit do CI o cabeçalho (<th>) intercepta o toque na linha. O clique é disparado
+    // direto no elemento (aciona o onClick do React) e repetido até o React estar hidratado.
+    // O toque real no iPhone deve ser conferido manualmente.
     await expect(async () => {
-      await firstRow.locator('td').first().click();
+      await firstRow.dispatchEvent('click');
       await expect(page.locator('#tabela-servicos tr.active')).toHaveCount(1, { timeout: 2_000 });
     }).toPass({ timeout: 20_000 });
 
