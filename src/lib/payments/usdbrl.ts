@@ -48,10 +48,7 @@ function isQuoteFresh(timestamp: string): boolean {
 
   const age = Date.now() - quoteTime;
 
-  return (
-    age >= -CLOCK_TOLERANCE_MS &&
-    age <= MAX_QUOTE_AGE_MS
-  );
+  return age >= -CLOCK_TOLERANCE_MS && age <= MAX_QUOTE_AGE_MS;
 }
 
 // ============================================================
@@ -59,18 +56,12 @@ function isQuoteFresh(timestamp: string): boolean {
 // ============================================================
 
 async function fetchDollarQuote(): Promise<DollarQuote> {
-
-  const apiKey =
-    process.env.AWESOMEAPI_API_KEY?.trim();
+  const apiKey = process.env.AWESOMEAPI_API_KEY?.trim();
 
   if (!apiKey) {
-    console.error(
-      '[USD/BRL] AWESOMEAPI_API_KEY não configurada'
-    );
+    console.error('[USD/BRL] AWESOMEAPI_API_KEY não configurada');
 
-    throw new Error(
-      'Serviço de cotação não configurado'
-    );
+    throw new Error('Serviço de cotação não configurado');
   }
 
   let response: Response;
@@ -86,21 +77,12 @@ async function fetchDollarQuote(): Promise<DollarQuote> {
 
       cache: 'no-store',
 
-      signal: AbortSignal.timeout(
-        REQUEST_TIMEOUT_MS
-      ),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
-
   } catch (error) {
+    console.error('[USD/BRL] Falha de conexão com AwesomeAPI', error);
 
-    console.error(
-      '[USD/BRL] Falha de conexão com AwesomeAPI',
-      error
-    );
-
-    throw new Error(
-      'Não foi possível conectar ao serviço de cotação'
-    );
+    throw new Error('Não foi possível conectar ao serviço de cotação');
   }
 
   // ==========================================================
@@ -108,33 +90,20 @@ async function fetchDollarQuote(): Promise<DollarQuote> {
   // ==========================================================
 
   if (!response.ok) {
-
-    console.error(
-      '[USD/BRL] Falha na AwesomeAPI',
-      {
-        status: response.status,
-        statusText: response.statusText,
-      }
-    );
+    console.error('[USD/BRL] Falha na AwesomeAPI', {
+      status: response.status,
+      statusText: response.statusText,
+    });
 
     if (response.status === 429) {
-      throw new Error(
-        'Limite de requisições da AwesomeAPI atingido'
-      );
+      throw new Error('Limite de requisições da AwesomeAPI atingido');
     }
 
-    if (
-      response.status === 401 ||
-      response.status === 403
-    ) {
-      throw new Error(
-        'Chave da AwesomeAPI não autorizada'
-      );
+    if (response.status === 401 || response.status === 403) {
+      throw new Error('Chave da AwesomeAPI não autorizada');
     }
 
-    throw new Error(
-      'Não foi possível consultar o dólar'
-    );
+    throw new Error('Não foi possível consultar o dólar');
   }
 
   // ==========================================================
@@ -143,56 +112,34 @@ async function fetchDollarQuote(): Promise<DollarQuote> {
 
   const data = await response.json();
 
-  const rate = Number(
-    data?.USDBRL?.ask
-  );
+  const rate = Number(data?.USDBRL?.ask);
 
-  const timestamp = Number(
-    data?.USDBRL?.timestamp
-  );
+  const timestamp = Number(data?.USDBRL?.timestamp);
 
   // ==========================================================
   // 5. VALIDAR COTAÇÃO
   // ==========================================================
 
-  if (
-    !Number.isFinite(rate) ||
-    rate <= 0 ||
-    !Number.isFinite(timestamp) ||
-    timestamp <= 0
-  ) {
-    console.error(
-      '[USD/BRL] Cotação inválida recebida'
-    );
+  if (!Number.isFinite(rate) || rate <= 0 || !Number.isFinite(timestamp) || timestamp <= 0) {
+    console.error('[USD/BRL] Cotação inválida recebida');
 
-    throw new Error(
-      'Cotação USD/BRL inválida'
-    );
+    throw new Error('Cotação USD/BRL inválida');
   }
 
   // ==========================================================
   // 6. VALIDAR DATA DA COTAÇÃO
   // ==========================================================
 
-  const quoteDate = new Date(
-    timestamp * 1000
-  );
+  const quoteDate = new Date(timestamp * 1000);
 
-  const quoteTimestamp =
-    quoteDate.toISOString();
+  const quoteTimestamp = quoteDate.toISOString();
 
   if (!isQuoteFresh(quoteTimestamp)) {
+    console.error('[USD/BRL] Cotação desatualizada', {
+      timestamp: quoteTimestamp,
+    });
 
-    console.error(
-      '[USD/BRL] Cotação desatualizada',
-      {
-        timestamp: quoteTimestamp,
-      }
-    );
-
-    throw new Error(
-      'Cotação indisponível ou desatualizada'
-    );
+    throw new Error('Cotação indisponível ou desatualizada');
   }
 
   // ==========================================================
@@ -210,18 +157,12 @@ async function fetchDollarQuote(): Promise<DollarQuote> {
 // 8. OBTER COTAÇÃO COM CACHE
 // ============================================================
 
-export async function getDollarQuote():
-  Promise<DollarQuote> {
-
+export async function getDollarQuote(): Promise<DollarQuote> {
   const now = Date.now();
 
   // Utilizar cache somente se ainda estiver válido
 
-  if (
-    cachedQuote &&
-    now < cacheExpiresAt &&
-    isQuoteFresh(cachedQuote.timestamp)
-  ) {
+  if (cachedQuote && now < cacheExpiresAt && isQuoteFresh(cachedQuote.timestamp)) {
     return cachedQuote;
   }
 
@@ -235,33 +176,23 @@ export async function getDollarQuote():
   pendingRequest = fetchDollarQuote();
 
   try {
-
     const quote = await pendingRequest;
 
     // Atualizar cache somente após validação
 
     cachedQuote = quote;
 
-    cacheExpiresAt =
-      Date.now() + CACHE_TTL_MS;
+    cacheExpiresAt = Date.now() + CACHE_TTL_MS;
 
     return quote;
-
   } catch (error) {
-
-    console.error(
-      '[USD/BRL] Não foi possível obter cotação',
-      error
-    );
+    console.error('[USD/BRL] Não foi possível obter cotação', error);
 
     // Não utilizar cotação inválida ou antiga
 
     throw error;
-
   } finally {
-
     pendingRequest = null;
-
   }
 }
 
@@ -269,11 +200,7 @@ export async function getDollarQuote():
 // 9. CONVERTER VALOR EM REAIS PARA RLUSD
 // ============================================================
 
-export function calculateRlusdAmount(
-  amountCents: number,
-  dollarRate: number
-): number {
-
+export function calculateRlusdAmount(amountCents: number, dollarRate: number): number {
   // Validar valores recebidos
 
   if (
@@ -282,33 +209,22 @@ export function calculateRlusdAmount(
     !Number.isFinite(dollarRate) ||
     dollarRate <= 0
   ) {
-    throw new Error(
-      'Valor ou cotação inválidos'
-    );
+    throw new Error('Valor ou cotação inválidos');
   }
 
   // Converter centavos para reais
 
-  const amountBRL =
-    amountCents / 100;
+  const amountBRL = amountCents / 100;
 
   // Converter BRL para RLUSD
   // Arredondar para cima em duas casas decimais
 
-  const amountRLUSD =
-    Math.ceil(
-      (amountBRL / dollarRate) * 100 - 1e-9
-    ) / 100;
+  const amountRLUSD = Math.ceil((amountBRL / dollarRate) * 100 - 1e-9) / 100;
 
   // Validar resultado
 
-  if (
-    !Number.isFinite(amountRLUSD) ||
-    amountRLUSD <= 0
-  ) {
-    throw new Error(
-      'Falha ao calcular RLUSD'
-    );
+  if (!Number.isFinite(amountRLUSD) || amountRLUSD <= 0) {
+    throw new Error('Falha ao calcular RLUSD');
   }
 
   return amountRLUSD;
