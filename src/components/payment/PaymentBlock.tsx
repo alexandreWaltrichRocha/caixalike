@@ -366,8 +366,11 @@ export function PaymentBlock({ initialOrder, onPaid }: PaymentBlockProps) {
 
   useEffect(() => {
     if (selectedItem && !initialOrder) {
+      // Respeita "reduzir movimento". O ?. evita erro onde matchMedia não existe (jsdom nos testes).
+      const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
+
       blockRef.current?.scrollIntoView({
-        behavior: 'smooth',
+        behavior: reduceMotion ? 'auto' : 'smooth',
         block: 'start',
       });
     }
