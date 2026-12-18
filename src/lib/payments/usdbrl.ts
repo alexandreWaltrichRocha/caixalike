@@ -13,13 +13,10 @@ export interface DollarQuote {
 // ============================================================
 
 export async function getDollarQuote(): Promise<DollarQuote> {
-  const response = await fetch(
-    'https://economia.awesomeapi.com.br/json/last/USD-BRL',
-    {
-      cache: 'no-store',
-      signal: AbortSignal.timeout(10000),
-    }
-  );
+  const response = await fetch('https://economia.awesomeapi.com.br/json/last/USD-BRL', {
+    cache: 'no-store',
+    signal: AbortSignal.timeout(10000),
+  });
 
   // Registrar detalhes caso a API retorne erro HTTP
   if (!response.ok) {
@@ -40,12 +37,7 @@ export async function getDollarQuote(): Promise<DollarQuote> {
   // 2. VALIDAR OS DADOS DA COTAÇÃO
   // ==========================================================
 
-  if (
-    !Number.isFinite(rate) ||
-    rate <= 0 ||
-    !Number.isFinite(timestamp) ||
-    timestamp <= 0
-  ) {
+  if (!Number.isFinite(rate) || rate <= 0 || !Number.isFinite(timestamp) || timestamp <= 0) {
     throw new Error('Cotação USD/BRL inválida');
   }
 
@@ -79,10 +71,7 @@ export async function getDollarQuote(): Promise<DollarQuote> {
 // 5. CONVERTER VALOR EM REAIS PARA RLUSD
 // ============================================================
 
-export function calculateRlusdAmount(
-  amountCents: number,
-  dollarRate: number
-): number {
+export function calculateRlusdAmount(amountCents: number, dollarRate: number): number {
   if (
     !Number.isSafeInteger(amountCents) ||
     amountCents <= 0 ||
@@ -97,8 +86,7 @@ export function calculateRlusdAmount(
 
   // Converter BRL para RLUSD
   // Arredondar para cima a duas casas decimais
-  const amountRLUSD =
-    Math.ceil((amountBRL / dollarRate) * 100 - 1e-9) / 100;
+  const amountRLUSD = Math.ceil((amountBRL / dollarRate) * 100 - 1e-9) / 100;
 
   // Validar o resultado
   if (!Number.isFinite(amountRLUSD)) {
