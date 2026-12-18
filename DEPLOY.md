@@ -244,7 +244,6 @@ vercel rollback [deployment-url] --token=$VERCEL_TOKEN
 
 _Última atualização: Dezembro 2026_
 
-
 ## RLUSD (XRPL): como o pagamento é conferido
 
 1. Cada pedido RLUSD recebe um **Destination Tag** único (coluna `rlusd_dest_tag`) e a quantidade exata de RLUSD.
