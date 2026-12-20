@@ -7,74 +7,146 @@ import { fetchRlusdPaymentByHash } from '@/lib/xrpl/rlusd';
 import { settlePayment } from '@/lib/xrpl/settle';
 
 export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
 
-/**
- * Webhook XRPL (Tatum, Xumm ou qualquer monitor que avise "chegou uma transação").
- *
- * SEGURANÇA: o conteúdo recebido NÃO é confiado. Só o hash da transação é aproveitado;
- * os dados (valor, moeda, emissor, destino, memo) são buscados de novo na própria XRPL.
- * Por isso um webhook falso não consegue marcar nenhum pedido como pago.
- *
- * Opcional: defina XRPL_WEBHOOK_SECRET e chame com ?secret=... (ou header x-webhook-secret)
- * para também barrar requisições aleatórias.
- */
+// ============================================================
+// COMPARAÇÃO SEGURA DE SEGREDOS
+// ============================================================
 
 function safeEqual(a: string, b: string): boolean {
-  const left = Buffer.from(a);
-  const right = Buffer.from(b);
-  return left.length === right.length && timingSafeEqual(left, right);
+  const left = Buffer.from(a, 'utf8');
+  const right = Buffer.from(b, 'utf8');
+
+  if (left.length !== right.length) {
+    return false;
+  }
+
+  return timingSafeEqual(left, right);
 }
+
+// ============================================================
+// AUTENTICAÇÃO OBRIGATÓRIA
+// ============================================================
 
 function authorized(request: NextRequest): boolean {
   const secret = process.env.XRPL_WEBHOOK_SECRET;
-  if (!secret) return true; // sem segredo configurado: a verificação on-chain é a proteção
 
-  const provided =
-    request.nextUrl.searchParams.get('secret') || request.headers.get('x-webhook-secret') || '';
-  return provided.length > 0 && safeEqual(provided, secret);
+  if (!secret) {
+    return false;
+  }
+
+  const provided = request.headers.get('x-webhook-secret') || '';
+
+  if (!provided) {
+    return false;
+  }
+
+  return safeEqual(provided, secret);
 }
 
-/** Procura o hash em formatos comuns de monitores (Tatum, rippled, Xumm). */
-function extractHash(body: any): string | null {
-  const candidates = [
-    body?.hash,
-    body?.txId,
-    body?.txid,
-    body?.transaction?.hash,
-    body?.tx?.hash,
-    body?.data?.hash,
-    body?.data?.txId,
-  ];
-  for (const candidate of candidates) {
-    if (typeof candidate === 'string' && /^[0-9a-fA-F]{64}$/.test(candidate)) return candidate;
+// ============================================================
+// EXTRAIR HASH DA TRANSAÇÃO
+// ============================================================
+
+function extractHash(body: unknown): string | null {
+  if (!body || typeof body !== 'object') {
+    return null;
   }
+
+  const data = body as Record<string, any>;
+
+  const candidates = [
+    data.hash,
+    data.txId,
+    data.txid,
+    data.transaction?.hash,
+    data.tx?.hash,
+    data.data?.hash,
+    data.data?.txId,
+  ];
+
+  for (const candidate of candidates) {
+    if (typeof candidate === 'string' && /^[0-9a-fA-F]{64}$/.test(candidate)) {
+      return candidate;
+    }
+  }
+
   return null;
 }
 
+// ============================================================
+// WEBHOOK XRPL
+// ============================================================
+
 export async function POST(request: NextRequest) {
+  // ----------------------------------------------------------
+  // 1. VERIFICAR CONFIGURAÇÃO
+  // ----------------------------------------------------------
+
+  const secret = process.env.XRPL_WEBHOOK_SECRET;
+
+  if (!secret) {
+    console.error('[Webhook XRPL] XRPL_WEBHOOK_SECRET não configurado');
+
+    return NextResponse.json({ error: 'Serviço indisponível' }, { status: 503 });
+  }
+
+  // ----------------------------------------------------------
+  // 2. AUTENTICAÇÃO
+  // ----------------------------------------------------------
+
   if (!authorized(request)) {
     return NextResponse.json({ error: 'Não autorizado' }, { status: 401 });
   }
+
+  // ----------------------------------------------------------
+  // 3. VERIFICAR BANCO
+  // ----------------------------------------------------------
 
   if (!isSupabaseConfigured()) {
     return NextResponse.json({ error: 'Banco indisponível' }, { status: 503 });
   }
 
   try {
+    // --------------------------------------------------------
+    // 4. LER NOTIFICAÇÃO
+    // --------------------------------------------------------
+
     const body = await request.json().catch(() => null);
+
     const hash = extractHash(body);
 
     if (!hash) {
-      return NextResponse.json({ received: true, processed: false, reason: 'sem hash' });
+      return NextResponse.json({
+        received: true,
+        processed: false,
+        reason: 'sem hash válido',
+      });
     }
+
+    // --------------------------------------------------------
+    // 5. CONSULTAR BLOCKCHAIN
+    // --------------------------------------------------------
 
     const parsed = await fetchRlusdPaymentByHash(hash, APP_CONFIG.rlusdAddress);
+
     if (!parsed.ok) {
-      // Transação que não é um pagamento RLUSD válido para nós: ignora sem erro
-      return NextResponse.json({ received: true, processed: false, reason: parsed.reason });
+      return NextResponse.json({
+        received: true,
+        processed: false,
+        reason: parsed.reason,
+      });
     }
 
+    // --------------------------------------------------------
+    // 6. CONCILIAR PAGAMENTO
+    // --------------------------------------------------------
+
     const result = await settlePayment(parsed.payment);
+
+    // --------------------------------------------------------
+    // 7. RETORNAR RESULTADO
+    // --------------------------------------------------------
 
     return NextResponse.json({
       received: true,
@@ -84,7 +156,12 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error('[Webhook XRPL]', error);
-    // 500 faz o monitor tentar de novo mais tarde
-    return NextResponse.json({ error: 'Erro ao verificar a transação' }, { status: 500 });
+
+    return NextResponse.json(
+      {
+        error: 'Erro ao verificar a transação',
+      },
+      { status: 500 }
+    );
   }
 }

@@ -1,7 +1,6 @@
 'use client';
 
-import { useState } from 'react';
-import { createClient } from '@/lib/supabase/client';
+import { useEffect, useState } from 'react';
 import { formatCurrency } from '@/lib/utils/format';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -11,6 +10,16 @@ import { Select } from '@/components/ui/Input';
 import { Modal, ConfirmDialog } from '@/components/ui/Modal';
 import { toast, showSuccess, showError } from '@/components/ui/Toast';
 import { PLAN_TYPES } from '@/lib/constants';
+
+async function apiRequest(url: string, init?: RequestInit) {
+  const res = await fetch(url, {
+    ...init,
+    headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) },
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json?.error || 'Erro inesperado');
+  return json;
+}
 
 interface Plan {
   id: string;
@@ -53,17 +62,25 @@ export default function PlanosAdminPage() {
   const [form, setForm] = useState(formData);
 
   const fetchPlans = async () => {
-    const supabase = createClient();
-    const { data } = await supabase.from('plans').select('*').order('type').order('sort_order');
-    setPlans(data || []);
-    setLoading(false);
+    try {
+      const json = await apiRequest('/api/admin/plans');
+      setPlans(json.items || []);
+    } catch (err) {
+      showError(err instanceof Error ? err.message : 'Erro ao carregar planos');
+    } finally {
+      setLoading(false);
+    }
   };
+
+  useEffect(() => {
+    fetchPlans();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
     try {
-      const supabase = createClient();
       const payload = {
         ...form,
         price_cents: parseInt(form.price_cents.toString()),
@@ -75,10 +92,13 @@ export default function PlanosAdminPage() {
       };
 
       if (editingPlan) {
-        await supabase.from('plans').update(payload).eq('id', editingPlan.id);
+        await apiRequest('/api/admin/plans', {
+          method: 'PATCH',
+          body: JSON.stringify({ id: editingPlan.id, ...payload }),
+        });
         showSuccess('Plano atualizado!');
       } else {
-        await supabase.from('plans').insert(payload);
+        await apiRequest('/api/admin/plans', { method: 'POST', body: JSON.stringify(payload) });
         showSuccess('Plano criado!');
       }
       setEditingPlan(null);
@@ -86,7 +106,7 @@ export default function PlanosAdminPage() {
       setShowCreateModal(false);
       fetchPlans();
     } catch (err) {
-      showError('Erro ao salvar plano');
+      showError(err instanceof Error ? err.message : 'Erro ao salvar plano');
     } finally {
       setSubmitting(false);
     }
@@ -111,19 +131,17 @@ export default function PlanosAdminPage() {
   const handleDelete = async () => {
     if (!deleteConfirm) return;
     try {
-      const supabase = createClient();
-      await supabase.from('plans').delete().eq('id', deleteConfirm.id);
+      await apiRequest(`/api/admin/plans?id=${encodeURIComponent(deleteConfirm.id)}`, {
+        method: 'DELETE',
+      });
       showSuccess('Plano excluído!');
       fetchPlans();
-    } catch {
-      showError('Erro ao excluir plano');
+    } catch (err) {
+      showError(err instanceof Error ? err.message : 'Erro ao excluir plano');
     } finally {
       setDeleteConfirm(null);
     }
   };
-
-  // Fetch inicial
-  if (loading) fetchPlans();
 
   return (
     <div className="space-y-6">

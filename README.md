@@ -1,6 +1,6 @@
 # CaixaLike v2 💳
 
-> **Portal de pagamentos moderno** — Criação de sites, serviços digitais e planos mensais com **PIX dinâmico (Mercado Pago/EFI/Asaas)** e **RLUSD (XRPL via Tatum)**.
+> **Portal de pagamentos moderno** — Criação de sites, serviços digitais e planos mensais com **PIX estático** e **RLUSD (XRPL, conferido direto na blockchain)**.
 
 [![Deploy](https://img.shields.io/github/actions/workflow/status/alexandreWaltrichRocha/caixalike-v2/ci.yml?label=deploy&style=flat-square)](../../actions)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE)
@@ -18,8 +18,8 @@
 | **Styling**           | Tailwind CSS (Design System dark custom)          | 3.4               |
 | **Backend/Banco**     | Supabase (PostgreSQL + Auth + Realtime + Storage) | 2.45              |
 | **Deploy/Edge**       | Vercel (Serverless + Edge Functions)              | Latest            |
-| **Pagamentos PIX**    | Mercado Pago / EFI / Asaas (webhook + SDK)        | Latest            |
-| **Pagamentos Crypto** | XRPL (RLUSD) via Tatum/BlockCypher                | Latest            |
+| **Pagamentos PIX**    | PIX estático (confirmação pelo admin)             | -                 |
+| **Pagamentos Crypto** | XRPL (RLUSD), conferência on-chain                | -                 |
 | **Email**             | Resend (transacional)                             | Latest            |
 | **Analytics**         | Plausible (privacy-first, GDPR/LGPD)              | Latest            |
 | **Forms/Validação**   | React Hook Form + Zod                             | 7.52 / 3.23       |
@@ -43,13 +43,13 @@
 
 ### 💳 Pagamentos
 
-- **PIX Dinâmico** — Mercado Pago / EFI / Asaas (configurável via `PIX_PROVIDER`)
-  - QR Code + Copia-e-cola (BR Code EMV válido)
-  - Webhook assíncrono → status `paid` em < 3s
-  - Expiração 30min, idempotência via `external_reference`
+- **PIX estático** — chave PIX própria, sem provedor
+  - Copia-e-cola (BR Code EMV válido) com o código do pedido dentro
+  - Confirmação pelo admin, conferindo o extrato do banco
+  - Expiração de 30 min
 - **RLUSD (XRPL)** — Stablecoin 1:1 USD na rede XRP Ledger
   - Endereço + QR + Memo (código do pedido)
-  - Webhook Tatum/BlockCypher → validação issuer/currency
+  - Conferência direta na XRPL (emissor, moeda, valor, Destination Tag)
   - Reconciliação manual para pagamentos sem memo
 
 ### 🛡️ Admin (Protegido por RLS + Middleware)
@@ -63,7 +63,7 @@
 
 - **RLS (Row Level Security)** em todas as tabelas
 - **Middleware Next.js** — Auth admin, rate limiting ready
-- **Webhook Signatures** — HMAC SHA256 (MP, EFI, Asaas, Tatum)
+- **Webhook XRPL** — conteúdo nunca é confiado; a transação é reconferida na blockchain
 - **CSP Headers** — `vercel.json` + nonces
 - **Zod Validation** — Todas as API routes
 - **Honeypot** — Formulário contato
@@ -115,7 +115,7 @@ caixalike-v2/
 │   │   ├── (admin)/                  # Dashboard, pedidos, planos, serviços (protegido)
 │   │   └── api/
 │   │       ├── orders/create         # Criar pedido + gerar PIX real
-│   │       ├── webhooks/             # MP, EFI, Asaas, XRPL (HMAC validado)
+│   │       ├── webhooks/             # XRPL (verificado on-chain)
 │   │       ├── contact               # Formulário → Resend
 │   │       ├── admin/orders          # Confirmar/Cancelar (admin)
 │   │       └── cron/cleanup          # Expirar pedidos pendentes (15min)
@@ -129,7 +129,7 @@ caixalike-v2/
 │   │   └── providers/                # Theme + Toast
 │   ├── lib/
 │   │   ├── supabase/                 # client, server, admin, middleware
-│   │   ├── payments/                 # generator, mercadopago, efi, asaas
+│   │   ├── payments/                 # generator, pix-static, usdbrl
 │   │   ├── utils/                    # format, validation, whatsapp
 │   │   ├── seo/jsonLd.ts             # JSON-LD dinâmico tipado
 │   │   └── constants.ts              # Config centralizada
@@ -149,7 +149,7 @@ caixalike-v2/
 ### 1. Pré-requisitos
 
 - Node.js 20+
-- Contas: **Vercel**, **Supabase**, **Mercado Pago** (ou EFI/Asaas), **Tatum**, **Resend**
+- Contas: **Vercel**, **Supabase**, **Resend**
 
 ### 2. Instalação
 
@@ -206,14 +206,12 @@ npm run type-check  # TypeScript
 | `NEXT_PUBLIC_APP_URL`           | ✅          | `https://caixalike.com.br`   |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER`   | ✅          | `5547984459259`              |
 | `NEXT_PUBLIC_RLUSD_ADDRESS`     | ✅          | Endereço XRPL                |
-| `MERCADO_PAGO_ACCESS_TOKEN`     | ✅          | **Server-only** MP token     |
-| `MERCADO_PAGO_WEBHOOK_SECRET`   | ✅          | **Server-only** HMAC secret  |
 | `RESEND_API_KEY`                | ✅          | `re_...`                     |
 | `CONTACT_EMAIL`                 | ✅          | `suporte@caixalike.com.br`   |
 | `ADMIN_EMAILS`                  | ✅          | Emails admin (csv)           |
 | `CRON_SECRET`                   | ✅          | `openssl rand -base64 32`    |
 
-**Opcionais:** `PIX_PROVIDER` (mercadopago/efi/asaas), `EFI_*`, `ASAAS_*`, `TATUM_*`, `PLAUSIBLE_*`
+**Opcionais:** `XRPL_RPC_URL`, `XRPL_WEBHOOK_SECRET`, `PLAUSIBLE_*`
 
 ---
 
@@ -270,14 +268,12 @@ npx tsx scripts/generate-sitemap.ts
 
 ## 📊 Monitoramento Produção
 
-| Ferramenta       | O que monitorar                                                            |
-| ---------------- | -------------------------------------------------------------------------- |
-| **Vercel**       | Functions latency, errors, bandwidth, Core Web Vitals                      |
-| **Supabase**     | DB queries, Realtime connections, Auth, Storage                            |
-| **Mercado Pago** | Webhooks recebidos, pagamentos aprovados/recusados                         |
-| **Tatum**        | Webhooks XRPL, transações RLUSD detectadas                                 |
-| **Resend**       | Emails entregues, bounces, complaints                                      |
-| **Plausible**    | Pageviews, eventos custom (`plan_selected`, `pix_generated`, `order_paid`) |
+| Ferramenta    | O que monitorar                                                            |
+| ------------- | -------------------------------------------------------------------------- |
+| **Vercel**    | Functions latency, errors, bandwidth, Core Web Vitals                      |
+| **Supabase**  | DB queries, Realtime connections, Auth, Storage                            |
+| **Resend**    | Emails entregues, bounces, complaints                                      |
+| **Plausible** | Pageviews, eventos custom (`plan_selected`, `pix_generated`, `order_paid`) |
 
 ---
 

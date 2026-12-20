@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
+import { requireAdmin } from '@/lib/auth/require-admin';
 
 /**
  * Confirmação manual pelo admin.
@@ -8,6 +9,9 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
  *   registrando também o momento do pagamento
  */
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const { code } = await request.json();
 

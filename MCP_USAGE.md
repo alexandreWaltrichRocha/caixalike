@@ -65,8 +65,8 @@ PLAYWRIGHT_BROWSER=chromium          # ou firefox/webkit
 ```bash
 > "Faça deploy da branch main para production"
 > "Liste os últimos 10 deploys com status"
-> "Mostre logs da function /api/webhooks/mercadopago"
-> "Configure a variável MERCADO_PAGO_WEBHOOK_SECRET"
+> "Mostre logs da function /api/webhooks/xrpl"
+> "Configure a variável XRPL_WEBHOOK_SECRET"
 > "Adicione domínio caixalike.com.br"
 > "Veja métricas de performance da última semana"
 ```
@@ -109,7 +109,7 @@ npx playwright show-report         # Ver relatório HTML
 ### 🐙 GitHub MCP
 
 ```bash
-> "Crie uma issue para adicionar webhook EFI"
+> "Crie uma issue para automatizar a confirmação do PIX"
 > "Liste PRs abertos com label 'bug'"
 > "Faça merge da PR #42 após CI passar"
 > "Crie release v2.1.0 com changelog automático"
@@ -123,7 +123,7 @@ npx playwright show-report         # Ver relatório HTML
 ### Debug de Webhook Falhando
 
 ```bash
-1. > "Verifique logs do webhook Mercado Pago nas últimas 1h" (Vercel MCP)
+1. > "Verifique logs do webhook XRPL nas últimas 1h" (Vercel MCP)
 2. > "Mostre pedidos com status 'pending' há mais de 30min" (Supabase MCP)
 3. > "Reproduza o pagamento no sandbox e capture network tab" (Browser MCP)
 4. > "Rode teste e2e específico do webhook" (Playwright MCP)
