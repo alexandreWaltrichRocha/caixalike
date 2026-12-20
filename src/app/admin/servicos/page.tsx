@@ -1,7 +1,6 @@
 'use client';
 
-import { useState } from 'react';
-import { createClient } from '@/lib/supabase/client';
+import { useEffect, useState } from 'react';
 import { formatCurrency } from '@/lib/utils/format';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -11,6 +10,16 @@ import { Select } from '@/components/ui/Input';
 import { Modal, ConfirmDialog } from '@/components/ui/Modal';
 import { toast, showSuccess, showError } from '@/components/ui/Toast';
 import { SERVICE_CATEGORIES } from '@/lib/constants';
+
+async function apiRequest(url: string, init?: RequestInit) {
+  const res = await fetch(url, {
+    ...init,
+    headers: { 'Content-Type': 'application/json', ...(init?.headers || {}) },
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json?.error || 'Erro inesperado');
+  return json;
+}
 
 interface Service {
   id: string;
@@ -49,31 +58,38 @@ export default function ServicosAdminPage() {
   const [form, setForm] = useState(formData);
 
   const fetchServices = async () => {
-    const supabase = createClient();
-    const { data } = await supabase
-      .from('services')
-      .select('*')
-      .order('category')
-      .order('sort_order');
-    setServices(data || []);
-    setLoading(false);
+    try {
+      const json = await apiRequest('/api/admin/services');
+      setServices(json.items || []);
+    } catch (err) {
+      showError(err instanceof Error ? err.message : 'Erro ao carregar serviços');
+    } finally {
+      setLoading(false);
+    }
   };
+
+  useEffect(() => {
+    fetchServices();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
     try {
-      const supabase = createClient();
       const payload = {
         ...form,
         price_cents: parseInt(form.price_cents.toString()),
       };
 
       if (editingService) {
-        await supabase.from('services').update(payload).eq('id', editingService.id);
+        await apiRequest('/api/admin/services', {
+          method: 'PATCH',
+          body: JSON.stringify({ id: editingService.id, ...payload }),
+        });
         showSuccess('Serviço atualizado!');
       } else {
-        await supabase.from('services').insert(payload);
+        await apiRequest('/api/admin/services', { method: 'POST', body: JSON.stringify(payload) });
         showSuccess('Serviço criado!');
       }
       setEditingService(null);
@@ -81,7 +97,7 @@ export default function ServicosAdminPage() {
       setShowCreateModal(false);
       fetchServices();
     } catch (err) {
-      showError('Erro ao salvar serviço');
+      showError(err instanceof Error ? err.message : 'Erro ao salvar serviço');
     } finally {
       setSubmitting(false);
     }
@@ -104,18 +120,17 @@ export default function ServicosAdminPage() {
   const handleDelete = async () => {
     if (!deleteConfirm) return;
     try {
-      const supabase = createClient();
-      await supabase.from('services').delete().eq('id', deleteConfirm.id);
+      await apiRequest(`/api/admin/services?id=${encodeURIComponent(deleteConfirm.id)}`, {
+        method: 'DELETE',
+      });
       showSuccess('Serviço excluído!');
       fetchServices();
-    } catch {
-      showError('Erro ao excluir serviço');
+    } catch (err) {
+      showError(err instanceof Error ? err.message : 'Erro ao excluir serviço');
     } finally {
       setDeleteConfirm(null);
     }
   };
-
-  if (loading) fetchServices();
 
   const categoryLabel = (cat: string) => SERVICE_CATEGORIES.find((c) => c.id === cat)?.label || cat;
   const categoryIcon = (cat: string) => SERVICE_CATEGORIES.find((c) => c.id === cat)?.icon || '📦';

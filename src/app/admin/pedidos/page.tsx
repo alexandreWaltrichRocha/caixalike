@@ -2,7 +2,6 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
-import { createClient } from '@/lib/supabase/client';
 import { formatCurrency, formatRelativeTime } from '@/lib/utils/format';
 import { Card, CardContent } from '@/components/ui/Card';
 import { StatusBadge } from '@/components/order/OrderCode';
@@ -56,31 +55,27 @@ function PedidosContent() {
   useEffect(() => {
     let cancelled = false;
     async function load() {
-      const supabase = createClient();
-      let query = supabase
-        .from('orders')
-        .select('*', { count: 'exact' })
-        .order('created_at', { ascending: false })
-        .range((page - 1) * perPage, page * perPage - 1);
+      const params = new URLSearchParams({ page: String(page) });
+      if (status && status !== 'all') params.set('status', status);
+      if (q) params.set('q', q);
 
-      if (status && status !== 'all') query = query.eq('status', status);
-      if (q) {
-        const safe = q.replace(/[%,()]/g, ' ');
-        query = query.or(
-          `code.ilike.%${safe}%,customer_name.ilike.%${safe}%,customer_whatsapp.ilike.%${safe}%`
-        );
-      }
-
-      const { data, count, error } = await query;
-      if (cancelled) return;
-      if (error) {
-        setLoadError(error.message);
+      try {
+        const res = await fetch(`/api/admin/orders?${params.toString()}`);
+        const json = await res.json().catch(() => ({}));
+        if (cancelled) return;
+        if (!res.ok) {
+          setLoadError(json?.error || 'Erro ao carregar pedidos');
+          setOrders([]);
+          return;
+        }
+        setLoadError(null);
+        setOrders((json.orders as OrderRow[]) || []);
+        setCount(json.count || 0);
+      } catch {
+        if (cancelled) return;
+        setLoadError('Erro de conexão ao carregar pedidos');
         setOrders([]);
-        return;
       }
-      setLoadError(null);
-      setOrders((data as OrderRow[]) || []);
-      setCount(count || 0);
     }
     load();
     return () => {

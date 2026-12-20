@@ -5,7 +5,7 @@
       "args": [
         "@supabase/mcp-server",
         "--project-ref=${SUPABASE_PROJECT_REF}",
-        "--read-only=false"
+        "--read-only=true"
       ],
       "env": {
         "SUPABASE_ACCESS_TOKEN": "${SUPABASE_ACCESS_TOKEN}"

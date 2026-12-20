@@ -145,7 +145,8 @@ export default function PrivacidadePage() {
               usar, sujeitos às políticas da Meta.
             </li>
             <li>
-              <strong>Mercado Pago / Efí / Asaas</strong> — processamento de pagamentos PIX.
+              <strong>Instituição financeira (PIX) e rede XRP Ledger</strong> — recebimento de
+              pagamentos PIX e RLUSD.
             </li>
             <li>Autoridades públicas, quando exigido por lei ou ordem judicial.</li>
           </ul>

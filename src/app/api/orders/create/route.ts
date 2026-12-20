@@ -12,15 +12,9 @@ import { buildWhatsAppUrl, buildOrderWhatsAppMessage } from '@/lib/utils/whatsap
 
 import { APP_CONFIG } from '@/lib/constants';
 
-import { createMercadoPagoPix } from '@/lib/payments/mercadopago';
-import { createEfiPix } from '@/lib/payments/efi';
-import { createAsaasPix } from '@/lib/payments/asaas';
-
 import { buildStaticPixPayload } from '@/lib/payments/pix-static';
 
 import { findCatalogItem } from '@/lib/catalog';
-
-import { isRealValue, mercadoPagoWriteEnabled } from '@/lib/env';
 
 // Cotacao USD/BRL e conversao RLUSD
 import { getDollarQuote, calculateRlusdAmount } from '@/lib/payments/usdbrl';
@@ -38,46 +32,6 @@ interface ResolvedItem {
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-// ============================================================
-// 1. ESCOLHER PROVEDOR PIX
-// ============================================================
-
-function resolvePixProvider(): 'mercadopago' | 'efi' | 'asaas' | 'static' {
-  const forced = (process.env.PIX_PROVIDER || '').toLowerCase();
-
-  if (forced === 'static') {
-    return 'static';
-  }
-
-  if (forced === 'mercadopago' && mercadoPagoWriteEnabled()) {
-    return 'mercadopago';
-  }
-
-  if (forced === 'efi' && isRealValue(process.env.EFI_CLIENT_ID)) {
-    return 'efi';
-  }
-
-  if (forced === 'asaas' && isRealValue(process.env.ASAAS_API_KEY)) {
-    return 'asaas';
-  }
-
-  if (!forced) {
-    if (mercadoPagoWriteEnabled()) {
-      return 'mercadopago';
-    }
-
-    if (isRealValue(process.env.EFI_CLIENT_ID)) {
-      return 'efi';
-    }
-
-    if (isRealValue(process.env.ASAAS_API_KEY)) {
-      return 'asaas';
-    }
-  }
-
-  return 'static';
-}
 
 // ============================================================
 // 2. LOCALIZAR PLANO OU SERVICO
@@ -335,91 +289,28 @@ export async function POST(request: NextRequest) {
 
     let pix_tx_id: string | null = null;
 
-    let pix_mode: 'dynamic' | 'static' | null = null;
+    let pix_mode: 'static' | null = null;
 
     if (payment_method === 'pix') {
-      const provider = resolvePixProvider();
+      // PIX estático: o código do pedido vai dentro do PIX e o admin confirma
+      // conferindo o extrato do banco.
+      pix_payload = buildStaticPixPayload({
+        amountCents: item.amount_cents,
+        txid: orderCode,
+      });
 
-      const webhookUrl = `${APP_CONFIG.url}/api/webhooks/${provider}`;
+      pix_mode = 'static';
 
-      // PIX dinamico
-      if (provider !== 'static') {
-        try {
-          let result: any;
+      const { error: updateError } = await supabaseAdmin
+        .from('orders')
+        .update({
+          pix_payload,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('code', orderCode);
 
-          const common = {
-            orderCode,
-            amountCents: item.amount_cents,
-            description: item.name,
-            webhookUrl,
-          };
-
-          if (provider === 'mercadopago') {
-            result = await createMercadoPagoPix({
-              ...common,
-              payerEmail: customer_email,
-              payerPhone: customer_whatsapp,
-            });
-          } else if (provider === 'efi') {
-            result = await createEfiPix({
-              ...common,
-              payerEmail: customer_email,
-              payerPhone: customer_whatsapp,
-              payerCpfCnpj: (metadata as any)?.cpf_cnpj,
-              payerName: customer_name,
-            } as any);
-          } else {
-            result = await createAsaasPix({
-              ...common,
-              payerEmail: customer_email,
-              payerPhone: customer_whatsapp,
-
-              payerCpfCnpj: (metadata as any)?.cpf_cnpj || '00000000000',
-
-              payerName: customer_name,
-            } as any);
-          }
-
-          pix_payload = result.pixCopiaCola ?? result.pix_payload ?? null;
-
-          pix_qr_code = result.qrCodeBase64 ?? result.qrCode ?? result.pix_qr_code ?? null;
-
-          pix_tx_id = result.pixTxId ?? result.pix_tx_id ?? null;
-
-          if (pix_payload) {
-            pix_mode = 'dynamic';
-          }
-        } catch (pixError) {
-          console.error('[orders/create] PIX dinâmico falhou:', pixError);
-        }
-      }
-
-      // ======================================================
-      // 10. PIX ESTATICO
-      // ======================================================
-
-      if (!pix_payload) {
-        pix_payload = buildStaticPixPayload({
-          amountCents: item.amount_cents,
-          txid: orderCode,
-        });
-
-        pix_qr_code = null;
-        pix_tx_id = null;
-
-        pix_mode = 'static';
-
-        const { error: updateError } = await supabaseAdmin
-          .from('orders')
-          .update({
-            pix_payload,
-            updated_at: new Date().toISOString(),
-          })
-          .eq('code', orderCode);
-
-        if (updateError) {
-          console.warn('[orders/create] Falha ao atualizar PIX:', updateError);
-        }
+      if (updateError) {
+        console.warn('[orders/create] Falha ao atualizar PIX:', updateError);
       }
     }
 
