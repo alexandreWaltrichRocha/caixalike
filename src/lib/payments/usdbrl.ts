@@ -25,6 +25,12 @@ const MAX_QUOTE_AGE_MS = 15 * 60 * 1000;
 // Tolerância de 1 minuto para diferenças de relógio
 const CLOCK_TOLERANCE_MS = 60 * 1000;
 
+// Com o mercado fechado (fim de semana), aceita a cotação do último pregão
+const MAX_QUOTE_AGE_CLOSED_MARKET_MS = 72 * 60 * 60 * 1000;
+
+// Brasília = UTC-3 (sem horário de verão desde 2019)
+const BRT_OFFSET_MS = 3 * 60 * 60 * 1000;
+
 // ============================================================
 // CACHE EM MEMÓRIA
 // ============================================================
@@ -39,18 +45,31 @@ let pendingRequest: Promise<DollarQuote> | null = null;
 // 1. VALIDAR IDADE DA COTAÇÃO
 // ============================================================
 
-function isQuoteFresh(timestamp: string): boolean {
+// Mercado de câmbio fechado: sexta 18h até domingo 20h (Brasília)
+export function isForexClosed(nowMs: number = Date.now()): boolean {
+  const brt = new Date(nowMs - BRT_OFFSET_MS);
+  const day = brt.getUTCDay(); // 0 = domingo ... 6 = sábado
+  const hour = brt.getUTCHours();
+
+  if (day === 6) return true;
+  if (day === 5 && hour >= 18) return true;
+  if (day === 0 && hour < 20) return true;
+
+  return false;
+}
+
+export function isQuoteFresh(timestamp: string, nowMs: number = Date.now()): boolean {
   const quoteTime = new Date(timestamp).getTime();
 
   if (!Number.isFinite(quoteTime)) {
     return false;
   }
 
-  const age = Date.now() - quoteTime;
+  const age = nowMs - quoteTime;
+  const maxAge = isForexClosed(nowMs) ? MAX_QUOTE_AGE_CLOSED_MARKET_MS : MAX_QUOTE_AGE_MS;
 
-  return age >= -CLOCK_TOLERANCE_MS && age <= MAX_QUOTE_AGE_MS;
+  return age >= -CLOCK_TOLERANCE_MS && age <= maxAge;
 }
-
 // ============================================================
 // 2. CONSULTAR AWESOMEAPI COM AUTENTICAÇÃO
 // ============================================================
