@@ -57,3 +57,6 @@ ehthumbs.db
 Desktop.ini
 .vercel
 .env*
+
+playwright-report/
+test-results/

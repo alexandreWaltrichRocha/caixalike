@@ -4,8 +4,8 @@
 
 - Conta **Vercel** (hospedagem)
 - Conta **Supabase** (banco + auth + realtime + storage)
-- Conta **Mercado Pago** / **EFI** / **Asaas** (PIX dinâmico)
-- Conta **Tatum** (webhook RLUSD/XRPL)
+- Chave **PIX** própria (o pagamento é conferido no extrato e confirmado no admin)
+- Carteira **XRPL** com RLUSD (a conferência é feita direto na blockchain, sem conta em terceiros)
 - Conta **Resend** (emails transacionais)
 - Conta **Plausible** (analytics) - opcional
 - Domínio próprio configurado
@@ -37,34 +37,12 @@ supabase db push
 
 ---
 
-## 2. Configurar Provedor PIX
-
-### Mercado Pago (Recomendado)
+## 2. Configurar PIX (estático)
 
 ```bash
-# 1. Criar app em https://developers.mercadopago.com.br
-# 2. Configurar credenciais de produção
-# 3. Webhook URL: https://caixalike.com.br/api/webhooks/mercadopago
-# 4. Eventos: payment.created, payment.updated
-# 5. Gerar Access Token e Webhook Secret
-```
-
-### EFI (Gerencianet)
-
-```bash
-# 1. Conta homologada na EFI
-# 2. Certificado .p12 + senha
-# 3. Chave PIX cadastrada na EFI
-# 4. Webhook URL: https://caixalike.com.br/api/webhooks/efi
-```
-
-### Asaas
-
-```bash
-# 1. Conta Asaas com PIX habilitado
-# 2. API Key v3
-# 3. Webhook URL: https://caixalike.com.br/api/webhooks/asaas
-# 4. Evento: PAYMENT_RECEIVED
+# 1. Definir NEXT_PUBLIC_PIX_KEY, NEXT_PUBLIC_PIX_RECEIVER_NAME e NEXT_PUBLIC_PIX_RECEIVER_CITY
+# 2. O código do pedido vai dentro do PIX
+# 3. Conferir o extrato do banco e clicar em "Confirmar" em /admin/pedidos
 ```
 
 ---
@@ -72,13 +50,11 @@ supabase db push
 ## 3. Configurar RLUSD (XRPL)
 
 ```bash
-# 1. Conta Tatum.io (plano pago para webhooks)
-# 2. Criar webhook XRPL:
-#    - Network: XRP Ledger Mainnet
-#    - Event: Transaction
-#    - URL: https://caixalike.com.br/api/webhooks/xrpl
-#    - Address: rH5yzozYmmHZdAfHJQwAZyUAJt1uek6gYQ (seu endereço RLUSD)
-# 3. Anotar TATUM_API_KEY e TATUM_WEBHOOK_SECRET
+# 1. Definir NEXT_PUBLIC_RLUSD_ADDRESS (seu endereço XRPL)
+# 2. O pagamento é conferido direto nos nós públicos da XRPL (sem Tatum, sem chave de API)
+# 3. O cron /api/cron/xrpl-reconcile (Vercel) concilia pedidos em aberto 1x ao dia
+# 4. Opcional: se algum monitor externo chamar /api/webhooks/xrpl,
+#    defina XRPL_WEBHOOK_SECRET e use ?secret=SEU_SEGREDO na URL
 ```
 
 ---
@@ -97,26 +73,23 @@ Acesse **Vercel Dashboard > Project > Settings > Environment Variables**:
 | `NEXT_PUBLIC_APP_URL`           | `https://caixalike.com.br`               |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER`   | `5547984459259` (só dígitos)             |
 | `NEXT_PUBLIC_RLUSD_ADDRESS`     | `rH5yzozYmmHZdAfHJQwAZyUAJt1uek6gYQ`     |
-| `MERCADO_PAGO_ACCESS_TOKEN`     | **Server-only** - Access token MP        |
-| `MERCADO_PAGO_WEBHOOK_SECRET`   | **Server-only** - Secret do webhook MP   |
+| `NEXT_PUBLIC_PIX_KEY`           | Sua chave PIX                            |
+| `NEXT_PUBLIC_PIX_RECEIVER_NAME` | Nome do recebedor (como no banco)        |
+| `NEXT_PUBLIC_PIX_RECEIVER_CITY` | Cidade do recebedor                      |
 | `RESEND_API_KEY`                | **Server-only** - `re_...`               |
 | `CONTACT_EMAIL`                 | `suporte@caixalike.com.br`               |
 | `ADMIN_EMAILS`                  | `admin@caixalike.com.br,outro@email.com` |
 | `CRON_SECRET`                   | `openssl rand -base64 32`                |
 
+> **Admin:** basta o e-mail estar em `ADMIN_EMAILS` **e confirmado** no Supabase Auth.
+> O painel (`/admin`) lê e grava pelo servidor, então não precisa mexer em `app_metadata` nem rodar SQL extra.
+
 ### Opcionais (se usar)
 
 | Variável                         | Descrição                          |
 | -------------------------------- | ---------------------------------- |
-| `PIX_PROVIDER`                   | `mercadopago` / `efi` / `asaas`    |
-| `EFI_CLIENT_ID`                  | Client ID EFI                      |
-| `EFI_CLIENT_SECRET`              | Client Secret EFI                  |
-| `EFI_PIX_CERT_PATH`              | Caminho do cert .p12 (Vercel Blob) |
-| `EFI_PIX_CERT_PASSWORD`          | Senha do certificado               |
-| `ASAAS_API_KEY`                  | API Key Asaas v3                   |
-| `ASAAS_WEBHOOK_SECRET`           | Secret webhook Asaas               |
-| `TATUM_API_KEY`                  | API Key Tatum                      |
-| `TATUM_WEBHOOK_SECRET`           | Secret webhook Tatum               |
+| `XRPL_RPC_URL`                   | Nó XRPL próprio (opcional)         |
+| `XRPL_WEBHOOK_SECRET`            | Segredo do webhook XRPL (opcional) |
 | `NEXT_PUBLIC_PLAUSIBLE_DOMAIN`   | `caixalike.com.br`                 |
 | `NEXT_PUBLIC_PLAUSIBLE_API_HOST` | `https://plausible.io`             |
 
@@ -202,8 +175,8 @@ Acesse **Vercel Dashboard > Project > Settings > Environment Variables**:
 
 ### Externos
 
-- Mercado Pago > Atividade > Webhooks
-- Tatum > Webhooks > Logs
+- Extrato do banco (conferir PIX recebidos)
+- XRPL explorer (conferir RLUSD recebidos)
 - Resend > Logs > Emails enviados
 - Plausible > Dashboard > Eventos customizados
 
@@ -227,8 +200,6 @@ vercel rollback [deployment-url] --token=$VERCEL_TOKEN
 | Vercel Functions  | 100GB-h/mês  | Pro Plan        |
 | Supabase DB       | 500MB        | Pro Plan (8GB+) |
 | Supabase Realtime | 200 conexões | Pro Plan        |
-| Mercado Pago      | Ilimitado    | -               |
-| Tatum Webhooks    | 1000/mês     | Plano pago      |
 | Resend            | 3000/mês     | Plano pago      |
 
 ---
@@ -237,8 +208,6 @@ vercel rollback [deployment-url] --token=$VERCEL_TOKEN
 
 - **Vercel Support**: https://vercel.com/support
 - **Supabase Support**: https://supabase.com/support
-- **Mercado Pago Dev**: https://developers.mercadopago.com.br/support
-- **Tatum Support**: https://tatum.io/support
 
 ---
 

@@ -1,10 +1,15 @@
-import { createClient } from '@/lib/supabase/server';
+import { redirect } from 'next/navigation';
+
+import { requireAdmin } from '@/lib/auth/require-admin';
+import { supabaseAdmin } from '@/lib/supabase/admin';
 import { formatCurrency, formatRelativeTime } from '@/lib/utils/format';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { StatusBadge } from '@/components/order/OrderCode';
 
 export default async function DashboardPage() {
-  const supabase = await createClient();
+  // Confere o admin e lê com service_role (funciona com ADMIN_EMAILS, sem depender do RLS)
+  if (await requireAdmin()) redirect('/auth/login');
+  const supabase = supabaseAdmin;
 
   // Buscar estatísticas
   const [

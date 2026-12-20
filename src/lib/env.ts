@@ -31,11 +31,3 @@ export function supabaseServerConfigured(): boolean {
     isRealValue(process.env.SUPABASE_SERVICE_ROLE_KEY)
   );
 }
-
-/** Mercado Pago: só leitura por padrão. Criar/estornar pagamentos exige MERCADO_PAGO_ENABLED=true. */
-export function mercadoPagoWriteEnabled(): boolean {
-  return (
-    process.env.MERCADO_PAGO_ENABLED === 'true' &&
-    isRealValue(process.env.MERCADO_PAGO_ACCESS_TOKEN)
-  );
-}
