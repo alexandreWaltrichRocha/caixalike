@@ -1,10 +1,14 @@
 import { z } from 'zod';
 
-export const phoneSchema = z
-  .string()
-  .min(10, 'WhatsApp inválido')
-  .max(20)
-  .regex(/^\+?\d{10,15}$/, 'Use apenas números com DDI/DDD');
+export const phoneSchema = z.preprocess(
+  // Remove espaços, parênteses e traços antes de validar
+  (value) => (typeof value === 'string' ? value.replace(/[\s()-]/g, '') : value),
+  z
+    .string()
+    .min(10, 'WhatsApp inválido')
+    .max(20)
+    .regex(/^\+?\d{10,15}$/, 'Use apenas números com DDI/DDD')
+);
 
 export const emailSchema = z.string().email('E-mail inválido').optional().or(z.literal(''));
 
