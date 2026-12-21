@@ -3,6 +3,10 @@ import { contactFormSchema } from '@/lib/utils/validation';
 import { buildContactWhatsAppMessage, buildWhatsAppUrl } from '@/lib/utils/whatsapp';
 import { APP_CONFIG } from '@/lib/constants';
 
+// Impede que o texto digitado no formulário vire HTML no e-mail
+const escapeHtml = (text: string) =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
@@ -35,13 +39,13 @@ export async function POST(request: NextRequest) {
             subject: `📩 Contato — ${assunto}`,
             html: `
               <h2>Novo contato pelo site</h2>
-              <p><strong>Nome:</strong> ${nome}</p>
-              <p><strong>WhatsApp:</strong> ${whatsapp}</p>
-              <p><strong>E-mail:</strong> ${email || 'Não informado'}</p>
-              <p><strong>Assunto:</strong> ${assunto}</p>
+              <p><strong>Nome:</strong> ${escapeHtml(nome)}</p>
+              <p><strong>WhatsApp:</strong> ${escapeHtml(whatsapp)}</p>
+              <p><strong>E-mail:</strong> ${escapeHtml(email || 'Não informado')}</p>
+              <p><strong>Assunto:</strong> ${escapeHtml(assunto)}</p>
               <hr />
               <p><strong>Mensagem:</strong></p>
-              <p>${mensagem.replace(/\n/g, '<br>')}</p>
+              <p>${escapeHtml(mensagem).replace(/\n/g, '<br>')}</p>
             `,
           }),
         });

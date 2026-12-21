@@ -63,7 +63,7 @@ export default function PrivacidadePage() {
           <p>
             A CaixaLike, com sede em Joinville/SC, é a controladora dos dados tratados neste site.
             Para qualquer assunto sobre privacidade, fale com a gente em{' '}
-            <a href="mailto:suporte@caixalike.com.br">suporte@caixalike.com.br</a> ou pelo WhatsApp{' '}
+            <a href="mailto:esgwaltrich@gmail.com">esgwaltrich@gmail.com</a> ou pelo WhatsApp{' '}
             <a href="https://wa.me/5547984459259" target="_blank" rel="noopener noreferrer">
               (47) 98445-9259
             </a>
@@ -189,8 +189,8 @@ export default function PrivacidadePage() {
           </p>
           <p>
             Para exercer qualquer direito, escreva para{' '}
-            <a href="mailto:suporte@caixalike.com.br">suporte@caixalike.com.br</a> informando seu
-            nome e o contato usado. Podemos pedir uma confirmação de identidade para sua segurança.
+            <a href="mailto:esgwaltrich@gmail.com">esgwaltrich@gmail.com</a> informando seu nome e o
+            contato usado. Podemos pedir uma confirmação de identidade para sua segurança.
             Respondemos em até 15 dias. Se não ficar satisfeito, você pode reclamar à Autoridade
             Nacional de Proteção de Dados (ANPD).
           </p>
@@ -216,8 +216,7 @@ export default function PrivacidadePage() {
 
           <h2>11. Contato</h2>
           <p>
-            Dúvidas? <a href="mailto:suporte@caixalike.com.br">suporte@caixalike.com.br</a> ·
-            WhatsApp{' '}
+            Dúvidas? <a href="mailto:esgwaltrich@gmail.com">esgwaltrich@gmail.com</a> · WhatsApp{' '}
             <a href="https://wa.me/5547984459259" target="_blank" rel="noopener noreferrer">
               (47) 98445-9259
             </a>

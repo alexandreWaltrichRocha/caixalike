@@ -211,7 +211,7 @@ export default function SobrePage() {
             Enviar mensagem
           </Link>
           <p className="price-note" style={{ margin: '12px auto 0' }}>
-            Ou escreva para <a href="mailto:suporte@caixalike.com.br">suporte@caixalike.com.br</a> ·
+            Ou escreva para <a href="mailto:esgwaltrich@gmail.com">esgwaltrich@gmail.com</a> ·
             Instagram{' '}
             <a
               href="https://www.instagram.com/caixalike/"
