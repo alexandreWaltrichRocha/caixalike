@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { contactFormSchema, type ContactFormInput } from '@/lib/utils/validation';
 import { buildContactWhatsAppMessage, buildWhatsAppUrl } from '@/lib/utils/whatsapp';
-import { toast, showSuccess, showError } from '@/components/ui/Toast';
+import { showSuccess, showError } from '@/components/ui/Toast';
 import { Button } from '@/components/ui/Button';
 import { Input, Textarea, Select } from '@/components/ui/Input';
 
@@ -22,7 +22,7 @@ const assuntoOptions = [
 function maskPhone(value: string) {
   const v = value.replace(/\D/g, '').substring(0, 11);
   if (v.length >= 7) return `(${v.substring(0, 2)}) ${v.substring(2, 7)}-${v.substring(7)}`;
-  if (v.length >= 2) return `(${v.substring(0, 2)}) ${v.substring(2)}`;
+  if (v.length > 2) return `(${v.substring(0, 2)}) ${v.substring(2)}`;
   return v;
 }
 
@@ -94,11 +94,12 @@ export default function ContatoPage() {
           <div className="success-screen" role="status" tabIndex={-1}>
             <div className="success-icon">✅</div>
             <h3>Mensagem enviada!</h3>
-            <p>Recebemos seu contato e responderemos {emailFailed && (
-  <p style={{ marginTop: '12px' }}>
-    O aviso por e-mail pode atrasar. Para ser mais rápido, fale também pelo WhatsApp.
-  </p>
-)}
+            <p>Recebemos seu contato e responderemos em até 24h pelo WhatsApp.</p>
+            {emailFailed && (
+              <p style={{ marginTop: '12px' }}>
+                O aviso por e-mail pode atrasar. Para ser mais rápido, fale também pelo WhatsApp.
+              </p>
+            )}
             <div className="success-btns">
               <a
                 href="https://wa.me/5547984459259"
@@ -110,10 +111,11 @@ export default function ContatoPage() {
               </a>
             </div>
             <button
+              type="button"
               onClick={() => {
-  setSubmitted(false);
-  setEmailFailed(false);
-}}
+                setSubmitted(false);
+                setEmailFailed(false);
+              }}
               className="btn-outline"
               style={{ marginTop: '16px' }}
             >
@@ -122,7 +124,9 @@ export default function ContatoPage() {
           </div>
 
           <section aria-labelledby="canais-diretos">
-            <span className="section-label">Canais diretos</span>
+            <span className="section-label" id="canais-diretos">
+              Canais diretos
+            </span>
             <div className="vip-grid">
               <a
                 href="https://wa.me/5547984459259"
@@ -183,11 +187,10 @@ export default function ContatoPage() {
               label="WhatsApp *"
               placeholder="(47) 9 9999-9999"
               error={errors.whatsapp?.message}
-              onChange={(e) =>
-                register('whatsapp').onChange({
-                  target: { value: maskPhone(e.target.value), name: 'whatsapp' },
-                })
-              }
+              onChange={(e) => {
+                e.target.value = maskPhone(e.target.value);
+                register('whatsapp').onChange(e);
+              }}
               required
             />
           </div>
@@ -243,7 +246,9 @@ export default function ContatoPage() {
         </form>
 
         <section aria-labelledby="canais-diretos">
-          <span className="section-label">Canais diretos</span>
+          <span className="section-label" id="canais-diretos">
+            Canais diretos
+          </span>
           <div className="vip-grid">
             <a
               href="https://wa.me/5547984459259"
