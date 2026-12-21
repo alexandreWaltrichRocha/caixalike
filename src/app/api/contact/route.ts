@@ -25,6 +25,8 @@ export async function POST(request: NextRequest) {
     const { nome, whatsapp, email, assunto, mensagem } = parsed.data;
 
     // Enviar por e-mail (Resend)
+    let emailSent = false;
+
     if (process.env.RESEND_API_KEY) {
       try {
         const response = await fetch('https://api.resend.com/emails', {
@@ -36,6 +38,7 @@ export async function POST(request: NextRequest) {
           body: JSON.stringify({
             from: 'CaixaLike <contato@caixalike.com.br>',
             to: [APP_CONFIG.contactEmail],
+            reply_to: email || undefined,
             subject: `📩 Contato — ${assunto}`,
             html: `
               <h2>Novo contato pelo site</h2>
@@ -53,6 +56,8 @@ export async function POST(request: NextRequest) {
         if (!response.ok) {
           const error = await response.json();
           console.error('[Resend] Erro:', error);
+        } else {
+          emailSent = true;
         }
       } catch (emailError) {
         console.error('[Resend] Erro ao enviar e-mail:', emailError);
@@ -70,6 +75,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
+      emailSent,
       whatsappUrl,
       message: 'Mensagem recebida! Responderemos em até 24h.',
     });
