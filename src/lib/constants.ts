@@ -6,7 +6,7 @@ export const APP_CONFIG = {
   url: getSiteUrl(),
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '5547984459259',
   rlusdAddress: process.env.NEXT_PUBLIC_RLUSD_ADDRESS || 'rH5yzozYmmHZdAfHJQwAZyUAJt1uek6gYQ',
-  contactEmail: process.env.CONTACT_EMAIL || 'suporte@caixalike.com.br',
+  contactEmail: process.env.CONTACT_EMAIL || 'esgwaltrich@gmail.com',
   instagram: 'https://www.instagram.com/caixalike/',
 };
 

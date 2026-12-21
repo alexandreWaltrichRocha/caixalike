@@ -65,21 +65,21 @@ Acesse **Vercel Dashboard > Project > Settings > Environment Variables**:
 
 ### Obrigatórias
 
-| Variável                        | Descrição                                |
-| ------------------------------- | ---------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`      | URL do projeto Supabase                  |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Chave anon do Supabase                   |
-| `SUPABASE_SERVICE_ROLE_KEY`     | **Server-only** - service_role key       |
-| `NEXT_PUBLIC_APP_URL`           | `https://caixalike.com.br`               |
-| `NEXT_PUBLIC_WHATSAPP_NUMBER`   | `5547984459259` (só dígitos)             |
-| `NEXT_PUBLIC_RLUSD_ADDRESS`     | `rH5yzozYmmHZdAfHJQwAZyUAJt1uek6gYQ`     |
-| `NEXT_PUBLIC_PIX_KEY`           | Sua chave PIX                            |
-| `NEXT_PUBLIC_PIX_RECEIVER_NAME` | Nome do recebedor (como no banco)        |
-| `NEXT_PUBLIC_PIX_RECEIVER_CITY` | Cidade do recebedor                      |
-| `RESEND_API_KEY`                | **Server-only** - `re_...`               |
-| `CONTACT_EMAIL`                 | `suporte@caixalike.com.br`               |
-| `ADMIN_EMAILS`                  | `admin@caixalike.com.br,outro@email.com` |
-| `CRON_SECRET`                   | `openssl rand -base64 32`                |
+| Variável                        | Descrição                               |
+| ------------------------------- | --------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`      | URL do projeto Supabase                 |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Chave anon do Supabase                  |
+| `SUPABASE_SERVICE_ROLE_KEY`     | **Server-only** - service_role key      |
+| `NEXT_PUBLIC_APP_URL`           | `https://caixalike.com.br`              |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER`   | `5547984459259` (só dígitos)            |
+| `NEXT_PUBLIC_RLUSD_ADDRESS`     | `rH5yzozYmmHZdAfHJQwAZyUAJt1uek6gYQ`    |
+| `NEXT_PUBLIC_PIX_KEY`           | Sua chave PIX                           |
+| `NEXT_PUBLIC_PIX_RECEIVER_NAME` | Nome do recebedor (como no banco)       |
+| `NEXT_PUBLIC_PIX_RECEIVER_CITY` | Cidade do recebedor                     |
+| `RESEND_API_KEY`                | **Server-only** - `re_...`              |
+| `CONTACT_EMAIL`                 | `esgwaltrich@gmail.com`                 |
+| `ADMIN_EMAILS`                  | `esgwaltrich@gmail.com,outro@email.com` |
+| `CRON_SECRET`                   | `openssl rand -base64 32`               |
 
 > **Admin:** basta o e-mail estar em `ADMIN_EMAILS` **e confirmado** no Supabase Auth.
 > O painel (`/admin`) lê e grava pelo servidor, então não precisa mexer em `app_metadata` nem rodar SQL extra.

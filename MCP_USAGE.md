@@ -98,7 +98,7 @@ npx playwright show-report         # Ver relatório HTML
 
 ```bash
 > "Abra https://caixalike.com.br/servicos/ e me diga se os filtros funcionam"
-> "Navegue até /admin/pedidos e faça login como admin@caixalike.com.br"
+> "Navegue até /admin/pedidos e faça login como esgwaltrich@gmail.com"
 > "Preencha o formulário de contato e submeta"
 > "Verifique se o JSON-LD está válido na home"
 > "Meça Core Web Vitals na página de planos"

@@ -193,8 +193,7 @@ export default function TermosPage() {
 
           <h2>13. Contato</h2>
           <p>
-            Dúvidas? <a href="mailto:suporte@caixalike.com.br">suporte@caixalike.com.br</a> ·
-            WhatsApp{' '}
+            Dúvidas? <a href="mailto:esgwaltrich@gmail.com">esgwaltrich@gmail.com</a> · WhatsApp{' '}
             <a href="https://wa.me/5547984459259" target="_blank" rel="noopener noreferrer">
               (47) 98445-9259
             </a>

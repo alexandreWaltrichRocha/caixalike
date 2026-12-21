@@ -13,7 +13,7 @@ export function jsonLdOrganization() {
     image: `${BASE_URL}/img/og-image.png`,
     description:
       'Criação de sites profissionais, serviços avulsos de manutenção e planos mensais de suporte. Pagamento via PIX ou RLUSD.',
-    email: 'suporte@caixalike.com.br',
+    email: 'esgwaltrich@gmail.com',
     telephone: '+55-47-98445-9259',
     sameAs: ['https://www.instagram.com/caixalike/'],
     areaServed: { '@type': 'Country', name: 'Brasil' },

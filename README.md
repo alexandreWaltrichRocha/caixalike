@@ -207,7 +207,7 @@ npm run type-check  # TypeScript
 | `NEXT_PUBLIC_WHATSAPP_NUMBER`   | ✅          | `5547984459259`              |
 | `NEXT_PUBLIC_RLUSD_ADDRESS`     | ✅          | Endereço XRPL                |
 | `RESEND_API_KEY`                | ✅          | `re_...`                     |
-| `CONTACT_EMAIL`                 | ✅          | `suporte@caixalike.com.br`   |
+| `CONTACT_EMAIL`                 | ✅          | `esgwaltrich@gmail.com`      |
 | `ADMIN_EMAILS`                  | ✅          | Emails admin (csv)           |
 | `CRON_SECRET`                   | ✅          | `openssl rand -base64 32`    |
 
@@ -318,7 +318,7 @@ MIT © 2026 CaixaLike — [Alexandre Waltrich Rocha](https://github.com/alexandr
 ## 📞 Suporte
 
 - **WhatsApp**: (47) 98445-9259
-- **E-mail**: suporte@caixalike.com.br
+- **E-mail**: esgwaltrich@gmail.com
 - **Instagram**: @caixalike
 - **Issues**: [GitHub Issues](../../issues)
 
