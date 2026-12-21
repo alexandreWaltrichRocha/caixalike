@@ -29,6 +29,7 @@ function maskPhone(value: string) {
 export default function ContatoPage() {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [emailFailed, setEmailFailed] = useState(false);
 
   const {
     register,
@@ -51,6 +52,7 @@ export default function ContatoPage() {
 
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Falha no envio');
+      setEmailFailed(result.emailSent === false);
 
       setSubmitted(true);
       showSuccess('Mensagem enviada!', 'Responderemos em até 24h pelo WhatsApp.');
@@ -92,7 +94,11 @@ export default function ContatoPage() {
           <div className="success-screen" role="status" tabIndex={-1}>
             <div className="success-icon">✅</div>
             <h3>Mensagem enviada!</h3>
-            <p>Recebemos seu contato e responderemos em até 24h pelo WhatsApp.</p>
+            <p>Recebemos seu contato e responderemos {emailFailed && (
+  <p style={{ marginTop: '12px' }}>
+    O aviso por e-mail pode atrasar. Para ser mais rápido, fale também pelo WhatsApp.
+  </p>
+)}
             <div className="success-btns">
               <a
                 href="https://wa.me/5547984459259"
@@ -104,7 +110,10 @@ export default function ContatoPage() {
               </a>
             </div>
             <button
-              onClick={() => setSubmitted(false)}
+              onClick={() => {
+  setSubmitted(false);
+  setEmailFailed(false);
+}}
               className="btn-outline"
               style={{ marginTop: '16px' }}
             >
