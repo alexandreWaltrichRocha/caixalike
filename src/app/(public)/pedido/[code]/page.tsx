@@ -1,5 +1,6 @@
 'use client';
 
+import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { PaymentBlock } from '@/components/payment/PaymentBlock';
 import { OrderCode, WhatsAppButton, StatusBadge } from '@/components/order/OrderCode';
@@ -32,11 +33,8 @@ interface Order {
   updated_at: string;
 }
 
-interface PedidoPageProps {
-  params: { code: string };
-}
-
-export default function PedidoPage({ params }: PedidoPageProps) {
+export default function PedidoPage() {
+  const params = useParams<{ code: string }>();
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [polling, setPolling] = useState(false);
