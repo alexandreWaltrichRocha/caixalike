@@ -37,7 +37,7 @@
     "zustand": "4.5.5"
   },
   "devDependencies": {
-    "@playwright/test": "1.46.1",
+    "@playwright/test": "1.55.1",
     "@testing-library/jest-dom": "6.4.8",
     "@testing-library/react": "16.0.0",
     "@types/js-cookie": "3.0.6",
