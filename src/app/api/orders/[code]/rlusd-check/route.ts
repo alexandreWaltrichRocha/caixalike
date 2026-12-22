@@ -11,8 +11,11 @@ export const dynamic = 'force-dynamic';
  * É chamado pela tela do pedido (a cada ~10s) e pelo botão "Já paguei".
  * O navegador NÃO informa valor nem hash: a decisão é toda do servidor, com dados da blockchain.
  */
-export async function POST(_request: NextRequest, { params }: { params: { code: string } }) {
-  const code = params.code;
+export async function POST(
+  _request: NextRequest,
+  { params }: { params: Promise<{ code: string }> }
+) {
+  const { code } = await params;
 
   if (!isSupabaseConfigured()) {
     return NextResponse.json({ error: 'Consulta indisponível' }, { status: 503 });

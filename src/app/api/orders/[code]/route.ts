@@ -8,8 +8,11 @@ export const dynamic = 'force-dynamic';
  * Consulta de pedido pelo código (o código funciona como "chave" do cliente).
  * A leitura é feita no servidor, pois a tabela orders não é pública (RLS).
  */
-export async function GET(_request: NextRequest, { params }: { params: { code: string } }) {
-  const code = params.code;
+export async function GET(
+  _request: NextRequest,
+  { params }: { params: Promise<{ code: string }> }
+) {
+  const { code } = await params;
 
   if (!isSupabaseConfigured()) {
     return NextResponse.json({ error: 'Consulta de pedidos indisponível' }, { status: 503 });
