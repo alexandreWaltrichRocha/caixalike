@@ -33,11 +33,7 @@
       "purpose": "maskable"
     }
   ],
-  "categories": [
-    "business",
-    "finance",
-    "technology"
-  ],
+  "categories": ["business", "finance", "technology"],
   "lang": "pt-BR",
   "dir": "ltr"
 }
